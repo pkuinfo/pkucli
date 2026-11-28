@@ -22,6 +22,19 @@ const SUB_VERSIONS: &[(&str, &str, &str)] = &[
     ("xiaobei", "pku-xiaobei", pku_xiaobei::VERSION),
     ("zhixue", "pku-zhixue", pku_zhixue::VERSION),
     ("venues", "pku-venues", pku_venues::VERSION),
+    ("simso", "pku-simso", pku_simso::VERSION),
+    ("shuttle", "pku-shuttle", pku_shuttle::VERSION),
+    (
+        "repair",
+        "pku-campus-services",
+        pku_campus_services::VERSION,
+    ),
+    (
+        "people",
+        "pku-campus-services",
+        pku_campus_services::VERSION,
+    ),
+    ("hospital", "pku-hospital", pku_hospital::VERSION),
 ];
 
 #[derive(Parser)]
@@ -135,6 +148,44 @@ enum Tools {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         args: Vec<OsString>,
     },
+    /// 学生信息服务 — 访客预约 / 出入校 / 四六级成绩
+    #[command(
+        alias = "visitor",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    Simso {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<OsString>,
+    },
+    /// 新燕园班车预约 — 余座 / 预约 / 取消（仅校园网）
+    #[command(alias = "bus", disable_help_flag = true, disable_version_flag = true)]
+    Shuttle {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<OsString>,
+    },
+    /// 我要报修 — 后勤报修平台
+    #[command(disable_help_flag = true, disable_version_flag = true)]
+    Repair {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<OsString>,
+    },
+    /// 人员查询 — 按姓名或单位查在校人员
+    #[command(alias = "who", disable_help_flag = true, disable_version_flag = true)]
+    People {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<OsString>,
+    },
+    /// 校医院 — i看牙预约 / 体检检验检查报告（仅校园网）
+    #[command(
+        alias = "dental",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    Hospital {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<OsString>,
+    },
     /// 校内信息门户 — 空闲教室 / 校历 / 网费
     #[command(disable_help_flag = true, disable_version_flag = true)]
     Portal {
@@ -207,6 +258,15 @@ async fn main() -> anyhow::Result<()> {
         Tools::Xiaobei { args } => pku_xiaobei::run_from(prepend_name("xiaobei", &args)).await,
         Tools::Zhixue { args } => pku_zhixue::run_from(prepend_name("zhixue", &args)).await,
         Tools::Venues { args } => pku_venues::run_from(prepend_name("venues", &args)).await,
+        Tools::Simso { args } => pku_simso::run_from(prepend_name("simso", &args)).await,
+        Tools::Shuttle { args } => pku_shuttle::run_from(prepend_name("shuttle", &args)).await,
+        Tools::Repair { args } => {
+            pku_campus_services::run_repair_from(prepend_name("repair", &args)).await
+        }
+        Tools::People { args } => {
+            pku_campus_services::run_people_from(prepend_name("people", &args)).await
+        }
+        Tools::Hospital { args } => pku_hospital::run_from(prepend_name("hospital", &args)).await,
         Tools::Portal { args } => pku_portal::run_from(prepend_name("portal", &args)).await,
         Tools::Version => {
             print_versions();

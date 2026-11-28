@@ -82,6 +82,26 @@ path = "src/bin/zhixue.rs"
 name = "venues"
 path = "src/bin/venues.rs"
 
+[[bin]]
+name = "simso"
+path = "src/bin/simso.rs"
+
+[[bin]]
+name = "shuttle"
+path = "src/bin/shuttle.rs"
+
+[[bin]]
+name = "repair"
+path = "src/bin/repair.rs"
+
+[[bin]]
+name = "people"
+path = "src/bin/people.rs"
+
+[[bin]]
+name = "hospital"
+path = "src/bin/hospital.rs"
+
 [dependencies]
 pku-treehole = { version = "0.1.6", path = "../treehole" }
 pku-course = { version = "0.1.5", path = "../course" }
@@ -100,6 +120,10 @@ pku-fanxb = { version = "0.1.0", path = "../fanxb" }
 pku-xiaobei = { version = "0.1.0", path = "../xiaobei" }
 pku-zhixue = { version = "0.1.0", path = "../zhixue" }
 pku-venues = { version = "0.1.0", path = "../venues" }
+pku-simso = { version = "0.1.0", path = "../simso" }
+pku-shuttle = { version = "0.1.0", path = "../shuttle" }
+pku-campus-services = { version = "0.1.0", path = "../campus-services" }
+pku-hospital = { version = "0.1.0", path = "../hospital" }
 clap.workspace = true
 tokio.workspace = true
 anyhow.workspace = true

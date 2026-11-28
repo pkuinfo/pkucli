@@ -318,7 +318,10 @@ mod tests {
     fn http_upgrade_only_for_listed_hosts() {
         let hosts = ["wxsp.pku.edu.cn"];
         assert_eq!(
-            upgrade_http("http://wxsp.pku.edu.cn/bxsp2020/ssoLogin.do?token=a", &hosts),
+            upgrade_http(
+                "http://wxsp.pku.edu.cn/bxsp2020/ssoLogin.do?token=a",
+                &hosts
+            ),
             "https://wxsp.pku.edu.cn/bxsp2020/ssoLogin.do?token=a"
         );
         assert_eq!(
