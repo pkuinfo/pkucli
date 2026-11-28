@@ -120,6 +120,44 @@ pub fn get_current_otp(config_dir: &Path) -> Result<Option<String>> {
     }
 }
 
+/// 找到存有 OTP 配置的目录：先看 `config_dir` 自己，再看 `~/.config/info/` 下兄弟 crate 的目录
+///
+/// 手机令牌只需要在任意一个工具里绑定一次，其余工具（simso、hospital……）就能直接用。
+pub fn locate_otp_dir(config_dir: &Path) -> Option<std::path::PathBuf> {
+    if config_dir.join(OTP_CONFIG_FILE).is_file() {
+        return Some(config_dir.to_path_buf());
+    }
+    let mut siblings: Vec<_> = std::fs::read_dir(config_dir.parent()?)
+        .ok()?
+        .filter_map(|e| e.ok())
+        .map(|e| e.path())
+        .filter(|p| p.join(OTP_CONFIG_FILE).is_file())
+        .collect();
+    siblings.sort();
+    siblings.into_iter().next()
+}
+
+/// 当前 TOTP 窗口还剩几秒
+pub fn totp_seconds_left(now_secs: u64) -> u64 {
+    TOTP_PERIOD - now_secs % TOTP_PERIOD
+}
+
+/// 取一个至少还能用几秒的 TOTP 码（临近换码时等到下一个窗口），没有绑定手机令牌时返回 `None`
+pub async fn fresh_otp(config_dir: &Path) -> Result<Option<String>> {
+    let Some(dir) = locate_otp_dir(config_dir) else {
+        return Ok(None);
+    };
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .context("获取系统时间失败")?
+        .as_secs();
+    let left = totp_seconds_left(now);
+    if left < 3 {
+        tokio::time::sleep(std::time::Duration::from_millis(left * 1000 + 300)).await;
+    }
+    get_current_otp(&dir)
+}
+
 // ─── OTP 绑定流程 ─────────────────────────────────────────────
 
 #[derive(Deserialize)]
@@ -470,4 +508,31 @@ pub fn set_otp_secret(config_dir: &Path, secret: &str, user_id: &str) -> Result<
 
     println!("{} OTP secret 已保存", "✓".green());
     Ok(config)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn seconds_left_in_window() {
+        assert_eq!(totp_seconds_left(0), 30);
+        assert_eq!(totp_seconds_left(29), 1);
+        assert_eq!(totp_seconds_left(31), 29);
+    }
+
+    #[test]
+    fn locate_prefers_own_dir_then_siblings() {
+        let root = std::env::temp_dir().join(format!("pku-otp-test-{}", std::process::id()));
+        let a = root.join("a");
+        let b = root.join("b");
+        std::fs::create_dir_all(&a).unwrap();
+        std::fs::create_dir_all(&b).unwrap();
+        assert_eq!(locate_otp_dir(&a), None);
+        std::fs::write(b.join(OTP_CONFIG_FILE), "{}").unwrap();
+        assert_eq!(locate_otp_dir(&a), Some(b.clone()));
+        std::fs::write(a.join(OTP_CONFIG_FILE), "{}").unwrap();
+        assert_eq!(locate_otp_dir(&a), Some(a.clone()));
+        std::fs::remove_dir_all(&root).unwrap();
+    }
 }

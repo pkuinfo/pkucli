@@ -132,6 +132,15 @@ async fn password_login(
 
 /// 用门户的 IAAA token 建立门户会话，再取某个应用的跳转地址（`Location`，内含一次性 token）
 pub async fn app_redirect(portal_iaaa_token: &str, app_id: &str) -> Result<String> {
+    app_redirect_with(portal_iaaa_token, app_id, &[]).await
+}
+
+/// 同 [`app_redirect`]，`extra` 是跳转时额外带的参数（如 simso 的 `p1=<portletId>`）
+pub async fn app_redirect_with(
+    portal_iaaa_token: &str,
+    app_id: &str,
+    extra: &[(&str, &str)],
+) -> Result<String> {
     let builder = base_builder()
         .cookie_store(true)
         .redirect(reqwest::redirect::Policy::none());
@@ -152,9 +161,11 @@ pub async fn app_redirect(portal_iaaa_token: &str, app_id: &str) -> Result<Strin
         bail!("门户 SSO 登录失败：HTTP {status}");
     }
 
+    let mut query = vec![("appId", app_id)];
+    query.extend_from_slice(extra);
     let resp = client
         .get(format!("{PORTAL_BASE}/util/appSysRedir.do"))
-        .query(&[("appId", app_id)])
+        .query(&query)
         .send()
         .await
         .context("门户应用跳转请求失败")?;
@@ -186,11 +197,101 @@ pub async fn login_and_handoff(
     method: &LoginMethod,
     app_id: &str,
 ) -> Result<(String, IaaaLogin)> {
-    let login = iaaa_login(&iaaa_config(), otp_dir, method).await?;
-    println!("{} 从信息门户跳转到应用...", "[+]".green());
-    let location = app_redirect(&login.token, app_id).await?;
+    let (location, login) = login_and_redirect(otp_dir, method, app_id, &[]).await?;
     let token = handoff_token(&location).ok_or_else(|| anyhow!("跳转地址里没有 token"))?;
     Ok((token, login))
+}
+
+/// 同 [`login_and_handoff`]，但返回完整的跳转地址（含应用回调路径），并可带额外跳转参数
+pub async fn login_and_redirect(
+    otp_dir: &Path,
+    method: &LoginMethod,
+    app_id: &str,
+    extra: &[(&str, &str)],
+) -> Result<(String, IaaaLogin)> {
+    let login = iaaa_login(&iaaa_config(), otp_dir, method).await?;
+    println!("{} 从信息门户跳转到应用...", "[+]".green());
+    let location = app_redirect_with(&login.token, app_id, extra).await?;
+    Ok((location, login))
+}
+
+/// 门户给的跳转地址常是 `http://`；对已知支持 https 的主机改写成 `https://`
+pub fn upgrade_http(url: &str, https_hosts: &[&str]) -> String {
+    match url::Url::parse(url) {
+        Ok(u) if u.scheme() == "http" && u.host_str().is_some_and(|h| https_hosts.contains(&h)) => {
+            let mut u = u;
+            if u.set_scheme("https").is_ok() && u.port() == Some(80) {
+                let _ = u.set_port(None);
+            }
+            u.to_string()
+        }
+        _ => url.to_string(),
+    }
+}
+
+/// [`follow_hops`] 的结果：最后一次响应
+pub struct Hop {
+    pub status: reqwest::StatusCode,
+    /// 最后请求的地址
+    pub url: String,
+    /// 最后一次响应的 `Location`（没有跟随时才有）
+    pub location: Option<String>,
+    pub body: String,
+}
+
+/// 手动跟随重定向：每一跳都必须在 `hosts` 里（别的主机不请求），`http` 跳转对这些主机升级成 `https`。
+/// `client` 必须是 `redirect(Policy::none())`。
+pub async fn follow_hops(
+    client: &reqwest::Client,
+    start: &str,
+    hosts: &[&str],
+    max_hops: usize,
+) -> Result<Hop> {
+    let mut url = upgrade_http(start, hosts);
+    for _ in 0..=max_hops {
+        let resp = client
+            .get(&url)
+            .send()
+            .await
+            .with_context(|| format!("请求 {} 失败", host_of(&url)))?;
+        let status = resp.status();
+        let location = resp
+            .headers()
+            .get("location")
+            .and_then(|v| v.to_str().ok())
+            .map(str::to_string);
+        let body = resp.text().await.unwrap_or_default();
+        if status.is_redirection() {
+            if let Some(loc) = &location {
+                let next = url::Url::parse(&url)
+                    .and_then(|base| base.join(loc))
+                    .map(|u| upgrade_http(u.as_str(), hosts))
+                    .context("重定向地址无效")?;
+                let allowed = url::Url::parse(&next)
+                    .ok()
+                    .and_then(|u| u.host_str().map(|h| hosts.contains(&h)))
+                    .unwrap_or(false);
+                if allowed {
+                    url = next;
+                    continue;
+                }
+            }
+        }
+        return Ok(Hop {
+            status,
+            url,
+            location,
+            body,
+        });
+    }
+    bail!("重定向次数过多")
+}
+
+fn host_of(url: &str) -> String {
+    url::Url::parse(url)
+        .ok()
+        .and_then(|u| u.host_str().map(str::to_string))
+        .unwrap_or_else(|| url.to_string())
 }
 
 #[cfg(test)]
@@ -211,5 +312,23 @@ mod tests {
         assert!(handoff_token("https://portal.pku.edu.cn/portal2017/login.jsp").is_none());
         assert!(handoff_token("https://x/?token=").is_none());
         assert!(handoff_token("not a url").is_none());
+    }
+
+    #[test]
+    fn http_upgrade_only_for_listed_hosts() {
+        let hosts = ["wxsp.pku.edu.cn"];
+        assert_eq!(
+            upgrade_http("http://wxsp.pku.edu.cn/bxsp2020/ssoLogin.do?token=a", &hosts),
+            "https://wxsp.pku.edu.cn/bxsp2020/ssoLogin.do?token=a"
+        );
+        assert_eq!(
+            upgrade_http("http://wxsp.pku.edu.cn:80/x", &hosts),
+            "https://wxsp.pku.edu.cn/x"
+        );
+        assert_eq!(
+            upgrade_http("http://222.29.72.252/x", &hosts),
+            "http://222.29.72.252/x"
+        );
+        assert_eq!(upgrade_http("not a url", &hosts), "not a url");
     }
 }
