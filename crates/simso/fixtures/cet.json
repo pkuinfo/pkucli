@@ -1,0 +1,38 @@
+{
+ "scoreList": [
+  {
+   "ksrq": "2023-06",
+   "bscj": "557",
+   "kycj": "--",
+   "tl": "183",
+   "bszkzh": "",
+   "bskmmc": "（2）英语六级笔试",
+   "yd": "211",
+   "cjid": "<cjid>",
+   "zw": "163",
+   "zh": "0"
+  },
+  {
+   "ksrq": "2023-03",
+   "bscj": "591",
+   "kycj": "B+",
+   "tl": "210",
+   "bszkzh": "",
+   "bskmmc": "（1）英语四级笔试",
+   "yd": "215",
+   "cjid": "<cjid>",
+   "zw": "166",
+   "zh": "0"
+  }
+ ],
+ "success": true,
+ "majorTestScore": [],
+ "basicInfo": {
+  "xh": "<xh>",
+  "xm": "<xm>",
+  "xslb": "博士研究生",
+  "xsmc": "物理学院",
+  "zjh": "<zjh>",
+  "xsdm": "00004"
+ }
+}

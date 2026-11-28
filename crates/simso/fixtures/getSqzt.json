@@ -1,0 +1,9 @@
+{"code":1,"msg":"操作成功！","success":true,"timestamp":1795867283178,
+ "row":{"hasPerm":true,
+  "ksqrq":[{"label":"2026年11月28日","value":"20261128"},{"label":"2026年11月29日","value":"20261129"},{"label":"2026年11月30日","value":"20261130"},{"label":"2026年12月01日","value":"20261201"}],
+  "ksqxm":[{"label":"西侧门","value":"西侧门"},{"label":"南一门","value":"南一门"},{"label":"东侧门","value":"东侧门"},{"label":"东南门","value":"东南门"},{"label":"小东门","value":"小东门"},{"label":"南门","value":"南门"},{"label":"畅春新园","value":"畅春新园"},{"label":"燕园大厦门","value":"燕园大厦门"}],
+  "dayTips":"11月28日已申请<b style='color: red'>0</b>人次（<b style='color: red'>名额已满</b>）；… 12月01日已申请<b style='color: red'>0</b>人次。",
+  "yysjTips":"2026年12月02日的预约名额于2026年11月29日08:00释放。",
+  "monthTips":"11月已申请0人次",
+  "jbxx":{"xh":"<student id>","xm":"<name>","zjlx":"身份证","zjh":"<id number>","xslb":"研究生","xsmc":"<school>","xsdm":"<dept code>","zymc":"<major>","nj":"2026","rxny":"20260901","dqzt":"在读","xjzt":"新生","wgotq":"大陆"},
+  "glsz":{"sfyxyy":"y","xsyyrsDay":"3","xsyyrsMonth":"8","yyxztc":"","yxyykssj":"00:00","yxyyjssj":"24:00","ksqrxkssj":"08:00","ksqrxjssj":"20:00","sfzdxf":"y","sfecyz":"y","jzyysj_sfyxsq":true,"kfyysj":"08:00","tqyyts":"4","bkyyts":"暂不允许预约访客"}}}

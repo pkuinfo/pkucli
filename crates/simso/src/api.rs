@@ -1,0 +1,98 @@
+//! simso HTTP 调用（`/ssapi/<path>?sid=&_sk=`）
+//!
+//! 会话失效（errorCode 2/3/5 或 HTTP 401）时用 keyring / 环境变量里的凭据自动重新登录一次再重试。
+//! sid 和学号只在内存里拼进查询参数，不会打印。
+
+use crate::client::{self, BASE};
+use crate::login;
+use crate::parse;
+use anyhow::{bail, Context, Result};
+use pkuinfo_common::session::Store;
+use reqwest::Method;
+use reqwest_cookie_store::CookieStoreMutex;
+use serde_json::Value;
+use std::path::Path;
+use std::sync::Arc;
+
+pub struct Api {
+    store: Store,
+    cookies: Arc<CookieStoreMutex>,
+    client: reqwest::Client,
+    sid: String,
+    xh: String,
+    relogged: bool,
+}
+
+impl Api {
+    pub async fn new() -> Result<Self> {
+        let (store, cookies, sid, xh) = login::load()?;
+        let client = client::build(cookies.clone())?;
+        Ok(Self {
+            store,
+            cookies,
+            client,
+            sid,
+            xh,
+            relogged: false,
+        })
+    }
+
+    /// OTP 配置所在目录
+    pub fn config_dir(&self) -> &Path {
+        self.store.config_dir()
+    }
+
+    /// 业务 GET（`path` 不含 `/ssapi`）；成功返回整个 JSON
+    pub async fn get(&mut self, path: &str, query: &[(&str, &str)]) -> Result<Value> {
+        self.send(Method::GET, path, query, None).await
+    }
+
+    pub async fn post_json(&mut self, path: &str, body: &Value) -> Result<Value> {
+        self.send(Method::POST, path, &[], Some(body)).await
+    }
+
+    async fn send(
+        &mut self,
+        method: Method,
+        path: &str,
+        query: &[(&str, &str)],
+        body: Option<&Value>,
+    ) -> Result<Value> {
+        loop {
+            let mut req = self
+                .client
+                .request(method.clone(), format!("{BASE}/ssapi{path}"))
+                .query(&[("sid", self.sid.as_str()), ("_sk", self.xh.as_str())])
+                .query(query);
+            if let Some(b) = body {
+                req = req.json(b);
+            }
+            let resp = req
+                .send()
+                .await
+                .with_context(|| format!("请求学生信息服务 {path} 失败"))?;
+            let status = resp.status();
+            let text = resp.text().await.context("读取学生信息服务响应失败")?;
+
+            // 失效时服务端什么都没做，写操作也可以安全重试
+            if parse::session_lost(status.as_u16(), &text) {
+                if self.relogged {
+                    bail!("学生信息服务拒绝了新会话，请重新运行 `simso login -p`");
+                }
+                self.relogged = true;
+                let (cookies, sid, xh) = login::relogin().await?;
+                self.client = client::build(cookies.clone())?;
+                self.cookies = cookies;
+                self.sid = sid;
+                self.xh = xh;
+                continue;
+            }
+            self.store.save_cookie_store(&self.cookies)?;
+
+            if !status.is_success() {
+                bail!("学生信息服务返回 HTTP {status}");
+            }
+            return parse::envelope(&text);
+        }
+    }
+}

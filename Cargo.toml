@@ -19,6 +19,7 @@ members = [
     "crates/xiaobei",
     "crates/zhixue",
     "crates/venues",
+    "crates/simso",
 ]
 resolver = "2"
 
