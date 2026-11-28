@@ -1,0 +1,32 @@
+[package]
+name = "pku-xiaobei"
+description = "小北（xb.pku.edu.cn，北大校园知识库问答）CLI 客户端"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["pku", "qa", "assistant", "cli"]
+categories = ["command-line-utilities"]
+
+[[bin]]
+name = "xiaobei"
+path = "src/main.rs"
+
+[lib]
+name = "pku_xiaobei"
+path = "src/lib.rs"
+
+[dependencies]
+pkuinfo-common.workspace = true
+clap.workspace = true
+tokio = { workspace = true, features = ["time"] }
+reqwest.workspace = true
+reqwest_cookie_store.workspace = true
+cookie_store.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+colored.workspace = true
+chrono.workspace = true
+rand.workspace = true

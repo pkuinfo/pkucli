@@ -1,0 +1,38 @@
+{
+ "turns": [
+  {
+   "id": "turn:4cc55c6b361e4de6b1bfa32599a5a0c9",
+   "status": "completed",
+   "assistantItemId": "item_a1",
+   "failure": null
+  }
+ ],
+ "items": [
+  {
+   "id": "item_u1",
+   "type": "userMessage",
+   "content": "请用地图标出北大校内的打印、复印服务点。"
+  },
+  {
+   "id": "item_a1",
+   "type": "agentMessage",
+   "content": "北大校内的打印、复印服务点主要有：\n\n- **图书馆**：东楼一层自助打印区\n- **计算中心**：理科一号楼 1 层",
+   "sourceLinks": [
+    {
+     "target": "https://www.lib.pku.edu.cn/example",
+     "title": "图书馆服务指南",
+     "evidence": [
+      {
+       "content": "东楼一层设有自助打印复印设备"
+      }
+     ]
+    },
+    {
+     "target": "https://its.pku.edu.cn/example",
+     "title": "计算中心服务",
+     "evidence": []
+    }
+   ]
+  }
+ ]
+}

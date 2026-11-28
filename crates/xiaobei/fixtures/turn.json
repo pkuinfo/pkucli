@@ -1,0 +1,12 @@
+{
+ "status": "accepted",
+ "operationId": "4cc55c6b361e4de6b1bfa32599a5a0c9",
+ "operationKind": "turn.send",
+ "conversationId": "conv_mx0bpssp73n8pe",
+ "threadId": "subagent_ff8b2851db61416a8c26266a8867ab67",
+ "turnId": "turn:4cc55c6b361e4de6b1bfa32599a5a0c9",
+ "inputAdmissionId": "4cc55c6b361e4de6b1bfa32599a5a0c9",
+ "admissionRoute": "direct_input",
+ "clientMessageId": "178a34a3-228a-43ac-a26f-d42ebd576fe6",
+ "acceptedAt": "2026-11-28T11:25:06.801Z"
+}

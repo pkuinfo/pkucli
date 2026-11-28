@@ -1,0 +1,48 @@
+{
+ "item": {
+  "id": "conv_mx0bpssp73n8pe",
+  "mainThreadId": "subagent_ff8b2851db61416a8c26266a8867ab67",
+  "name": "请用地图标出北大校内的打印、复印服务点。",
+  "mode": "normal",
+  "metadata": {
+   "modelConversationNaming": {
+    "status": "awaiting_turn",
+    "startedAt": 1795865106697,
+    "fallbackName": "请用地图标出北大校内的打印、复印服务点。"
+   }
+  },
+  "inputs": {
+   "modelConversationNaming": {
+    "status": "awaiting_turn",
+    "startedAt": 1795865106697,
+    "fallbackName": "请用地图标出北大校内的打印、复印服务点。"
+   }
+  },
+  "status": "completed",
+  "createdAt": 1795865106,
+  "updatedAt": 1795865106,
+  "lastActivityAt": 1795865106,
+  "lastActivityAtMs": 1795865106697,
+  "pinnedAtMs": null
+ },
+ "thread": {
+  "threadId": "subagent_ff8b2851db61416a8c26266a8867ab67",
+  "conversationId": "conv_mx0bpssp73n8pe",
+  "threadKind": "main",
+  "parentThreadId": null,
+  "depth": 0,
+  "taskName": null,
+  "agentPath": null,
+  "agentNickname": null,
+  "agentRole": null,
+  "status": {
+   "completed": null
+  },
+  "statusKind": "completed",
+  "latestMessage": null,
+  "cancelledReason": null,
+  "usageTotals": null,
+  "createdAt": 1795865106697,
+  "updatedAt": 1795865106697
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "turns": [
+  {
+   "id": "turn:4cc55c6b361e4de6b1bfa32599a5a0c9",
+   "status": "running",
+   "assistantItemId": null,
+   "failure": null
+  }
+ ],
+ "items": [
+  {
+   "id": "item_u1",
+   "type": "userMessage",
+   "content": "请用地图标出北大校内的打印、复印服务点。"
+  }
+ ]
+}
