@@ -66,6 +66,22 @@ path = "src/bin/disk.rs"
 name = "mail"
 path = "src/bin/mail.rs"
 
+[[bin]]
+name = "fanxb"
+path = "src/bin/fanxb.rs"
+
+[[bin]]
+name = "xiaobei"
+path = "src/bin/xiaobei.rs"
+
+[[bin]]
+name = "zhixue"
+path = "src/bin/zhixue.rs"
+
+[[bin]]
+name = "venues"
+path = "src/bin/venues.rs"
+
 [dependencies]
 pku-treehole = { version = "0.1.6", path = "../treehole" }
 pku-course = { version = "0.1.5", path = "../course" }
@@ -80,6 +96,10 @@ pku-cwpay = { version = "0.1.0", path = "../cwpay" }
 pku-portal = { version = "0.1.4", path = "../portal" }
 pku-disk = { version = "0.1.0", path = "../disk" }
 pku-mail = { version = "0.1.0", path = "../mail" }
+pku-fanxb = { version = "0.1.0", path = "../fanxb" }
+pku-xiaobei = { version = "0.1.0", path = "../xiaobei" }
+pku-zhixue = { version = "0.1.0", path = "../zhixue" }
+pku-venues = { version = "0.1.0", path = "../venues" }
 clap.workspace = true
 tokio.workspace = true
 anyhow.workspace = true

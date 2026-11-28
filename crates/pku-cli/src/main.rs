@@ -18,6 +18,10 @@ const SUB_VERSIONS: &[(&str, &str, &str)] = &[
     ("portal", "pku-portal", pku_portal::VERSION),
     ("disk", "pku-disk", pku_disk::VERSION),
     ("mail", "pku-mail", pku_mail::VERSION),
+    ("fanxb", "pku-fanxb", pku_fanxb::VERSION),
+    ("xiaobei", "pku-xiaobei", pku_xiaobei::VERSION),
+    ("zhixue", "pku-zhixue", pku_zhixue::VERSION),
+    ("venues", "pku-venues", pku_venues::VERSION),
 ];
 
 #[derive(Parser)]
@@ -107,6 +111,30 @@ enum Tools {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         args: Vec<OsString>,
     },
+    /// 饭小北 — 食堂菜单 / 推荐 / 人流 / 评分
+    #[command(alias = "food", disable_help_flag = true, disable_version_flag = true)]
+    Fanxb {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<OsString>,
+    },
+    /// 小北 — 校园知识库问答（学生手册 / 图书馆 / 财务 …）
+    #[command(alias = "xb", disable_help_flag = true, disable_version_flag = true)]
+    Xiaobei {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<OsString>,
+    },
+    /// 小北智学 — 课程 AI 助教
+    #[command(alias = "zx", disable_help_flag = true, disable_version_flag = true)]
+    Zhixue {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<OsString>,
+    },
+    /// 智慧场馆 — 体育场馆人流 / 空闲场地 / 我的预约
+    #[command(alias = "gym", disable_help_flag = true, disable_version_flag = true)]
+    Venues {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<OsString>,
+    },
     /// 校内信息门户 — 空闲教室 / 校历 / 网费
     #[command(disable_help_flag = true, disable_version_flag = true)]
     Portal {
@@ -175,6 +203,10 @@ async fn main() -> anyhow::Result<()> {
         Tools::Cwpay { args } => pku_cwpay::run_from(prepend_name("cwpay", &args)).await,
         Tools::Disk { args } => pku_disk::run_from(prepend_name("disk", &args)).await,
         Tools::Mail { args } => pku_mail::run_from(prepend_name("mail", &args)).await,
+        Tools::Fanxb { args } => pku_fanxb::run_from(prepend_name("fanxb", &args)).await,
+        Tools::Xiaobei { args } => pku_xiaobei::run_from(prepend_name("xiaobei", &args)).await,
+        Tools::Zhixue { args } => pku_zhixue::run_from(prepend_name("zhixue", &args)).await,
+        Tools::Venues { args } => pku_venues::run_from(prepend_name("venues", &args)).await,
         Tools::Portal { args } => pku_portal::run_from(prepend_name("portal", &args)).await,
         Tools::Version => {
             print_versions();

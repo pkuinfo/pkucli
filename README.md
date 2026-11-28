@@ -172,6 +172,48 @@ mail download <mid> -o ./out     # All attachments
 mail send --to a@pku.edu.cn -s "Hi" --body "..."   # Preview; add --yes to send
 ```
 
+### Fanxb — 饭小北（食堂菜单）
+
+Today's dishes in every canteen, the current meal's picks, live crowd levels and opening hours, ratings and the monthly leaderboard (rec.pku.edu.cn, signed in through the info portal). Favorites and ratings preview unless `--yes`.
+
+```bash
+fanxb login -p
+fanxb recommend                       # What to eat now
+fanxb menu --meal dinner -q 牛肉       # Filter by meal / keyword / canteen (-c 学一)
+fanxb canteens --open                 # Open canteens and how crowded they are
+fanxb top                             # Monthly best-rated dishes
+```
+
+### Xiaobei — 小北（校园知识库问答）
+
+Ask PKU's official campus assistant (student handbooks, library, finance, computing center, security …); prints the Markdown answer and its sources.
+
+```bash
+xiaobei login -p
+xiaobei ask "本科生休学最长可以多久？"
+```
+
+### Zhixue — 小北智学（课程 AI 助教）
+
+Course tutors built on course material: list and join public courses, ask questions answered from a course's knowledge bases (streamed). Join/leave preview unless `--yes`.
+
+```bash
+zhixue login -p
+zhixue courses --public
+zhixue ask "傅里叶变换的物理意义？" -c <course id>
+```
+
+### Venues — 智慧场馆（体育场馆）
+
+Read-only: live head counts, bookable sites, the free/taken grid per court and hour, your bookings and notices (epe.pku.edu.cn). Booking needs a captcha, so it stays in the browser (`venues open` prints the link).
+
+```bash
+venues login -p
+venues crowd                          # Gym / pool head counts
+venues slots 五四 羽毛球 --date 2026-11-29
+venues open 86                        # Booking page for the user
+```
+
 ### Info Spider — 微信公众号爬虫
 
 WeChat Official Account article crawler (standalone auth, not IAAA).
@@ -224,6 +266,10 @@ Available tools:
 - campuscard: check balance, pay, view transaction history
 - elective: automated course selection with CAPTCHA solving
 - mail: student mailbox — read/search/download; send/reply preview unless --yes
+- fanxb: canteen menus, picks, crowd, hours, ratings (fav/rate preview unless --yes)
+- xiaobei: ask the official campus knowledge-base assistant
+- zhixue: course AI tutors — courses, join/leave (preview unless --yes), ask
+- venues: sports venues — crowd, free courts, my bookings (read-only)
 - info-spider: crawl WeChat official account articles
 - info-auth: manage IAAA credentials (store/check/clear)
 
@@ -284,3 +330,7 @@ Credential resolution order:
 | [`pkuinfo-spider`](https://crates.io/crates/pkuinfo-spider) | bin | WeChat article crawler |
 | [`pku-disk`](https://crates.io/crates/pku-disk) | bin | PKU Netdisk CLI |
 | [`pku-mail`](https://crates.io/crates/pku-mail) | bin | Student mail (@stu.pku.edu.cn) CLI |
+| [`pku-fanxb`](https://crates.io/crates/pku-fanxb) | bin | 饭小北 canteen menus CLI |
+| [`pku-xiaobei`](https://crates.io/crates/pku-xiaobei) | bin | 小北 campus Q&A CLI |
+| [`pku-zhixue`](https://crates.io/crates/pku-zhixue) | bin | 小北智学 course tutors CLI |
+| [`pku-venues`](https://crates.io/crates/pku-venues) | bin | 智慧场馆 sports venues CLI |

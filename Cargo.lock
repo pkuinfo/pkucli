@@ -1950,6 +1950,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "md-5"
+version = "0.10.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d89e7ee0cfbedfc4da3340218492196241d89eefb6dab27de5df917a6d2e78cf"
+dependencies = [
+ "cfg-if",
+ "digest",
+]
+
+[[package]]
 name = "memchr"
 version = "2.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2445,9 +2455,13 @@ dependencies = [
  "pku-cwpay",
  "pku-disk",
  "pku-elective",
+ "pku-fanxb",
  "pku-mail",
  "pku-portal",
  "pku-treehole",
+ "pku-venues",
+ "pku-xiaobei",
+ "pku-zhixue",
  "pkuinfo-spider",
  "tokio",
 ]
@@ -2570,6 +2584,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "pku-fanxb"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "clap",
+ "colored",
+ "cookie_store 0.21.1",
+ "pkuinfo-common",
+ "reqwest",
+ "reqwest_cookie_store",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "pku-mail"
 version = "0.1.0"
 dependencies = [
@@ -2632,6 +2663,60 @@ dependencies = [
  "url",
  "urlencoding",
  "uuid",
+]
+
+[[package]]
+name = "pku-venues"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "base64",
+ "chrono",
+ "clap",
+ "colored",
+ "cookie_store 0.21.1",
+ "md-5",
+ "pkuinfo-common",
+ "reqwest",
+ "reqwest_cookie_store",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "pku-xiaobei"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "clap",
+ "colored",
+ "cookie_store 0.21.1",
+ "pkuinfo-common",
+ "rand 0.8.5",
+ "reqwest",
+ "reqwest_cookie_store",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "pku-zhixue"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "clap",
+ "colored",
+ "cookie_store 0.21.1",
+ "pkuinfo-common",
+ "reqwest",
+ "reqwest_cookie_store",
+ "serde",
+ "serde_json",
+ "tokio",
 ]
 
 [[package]]

@@ -22,6 +22,10 @@ cargo build --release --bin bdkj
 cargo build --release --bin cwpay
 cargo build --release --bin disk
 cargo build --release --bin mail
+cargo build --release --bin fanxb
+cargo build --release --bin xiaobei
+cargo build --release --bin zhixue
+cargo build --release --bin venues
 
 # Note: the bin name `course` exists in BOTH `pku-course` and `pku-cli`.
 # When running, disambiguate with `-p`: `cargo run -p pku-course --bin course -- ...`
@@ -56,7 +60,7 @@ cargo test --workspace
 
 ## Architecture
 
-15 crates in a Cargo workspace. One shared library (`common`), one meta install bundle (`pku-cli`), the rest are CLI binaries against PKU services.
+19 crates in a Cargo workspace. One shared library (`common`), one meta install bundle (`pku-cli`), the rest are CLI binaries against PKU services.
 
 ```
 common (pkuinfo-common, lib)    Shared: IAAA auth, OTP, session/cookie persistence, QR, credential resolution, captcha, TLS
@@ -66,6 +70,10 @@ common (pkuinfo-common, lib)    Shared: IAAA auth, OTP, session/cookie persisten
     ├── credential.rs      Unified credential resolution: session → keyring → env → interactive
     ├── qr.rs              Terminal QR display (viuer) or system viewer
     ├── captcha.rs         Pluggable CAPTCHA recognition: Manual / Utool (free) / TTShiTu / 云码
+    ├── portal.rs          Info-portal app hand-off (IAAA portal2017 → ssoLogin.do →
+    │                      util/appSysRedir.do?appId=… → one-time token in Location) and a shared
+    │                      IAAA entry `iaaa_login(config, otp_dir, Password|Qr|Silent)`; Silent only
+    │                      uses keyring/env (for one automatic re-login when a session dies)
     └── tls.rs             Embedded GlobalSign AlphaSSL CA 2025 intermediate cert — fixes broken
                            chain on course.pku.edu.cn (server omits correct intermediate); call
                            `tls::apply_extra_roots(builder)` in every crate's client.rs
@@ -162,6 +170,34 @@ mail (bin)                 北大学生邮箱 (@stu.pku.edu.cn, NetEase 企业�
          /cowork/api REST. Invalid session → one silent re-login (keyring/env, trusted device).
          send/reply preview unless --yes. Pure parsing in `parse.rs` with unit tests.
 
+fanxb (bin)                饭小北 (rec.pku.edu.cn) — canteen menus, picks, crowd, hours, ratings
+    Uses: common::portal hand-off (appId=recpku) → POST /_api/public/iaaa/finish {token}
+          → cookie `fanxb_auth_token` (JWT, 3 days); one silent re-login on 401.
+    API: /_api/fanxb/catalog/{menus,recommendations/now,recipes/<key>,canteens,leaderboard/monthly};
+         /menus?canteen= needs a canteenKey (names resolved via /canteens). Personal:
+         /_api/fanxb/favorites, PUT /_api/fanxb/reactions/<key> — `fav` / `rate` preview unless --yes.
+    All parsing in `parse.rs` with unit tests on real captures (`fixtures/`).
+
+xiaobei (bin)              小北 (xb.pku.edu.cn) — official campus knowledge-base Q&A (same langbase
+                           platform as 饭小北; appId=xiaobei, cookie `xiaobei_auth_token`)
+    ask: POST /_api/chat/conversations → POST /threads/<thread>/turns (Idempotency-Key) → poll
+         /history every 2 s (≤120 s) → Markdown + sourceLinks → DELETE the conversation unless --keep.
+
+zhixue (bin)               小北智学 (zx.pku.edu.cn) — course AI tutors
+    Uses: common::portal hand-off (appId=aiassistant) → GET /api/validate?token=T (session cookie).
+          Every call sends X-Server-Identifier: aiassistant; POSTs send X-CSRF-Token = last seen
+          `x-csrf-token` response header (persisted in session extra.csrf). 401/error_code 1003 → re-login.
+    ask: add_title / course/add_title_with_course_id → POST /api/chat SSE (`<think>` hidden unless
+         --think, `@#` = newline) → delete_title unless --keep. join/leave preview unless --yes.
+
+venues (bin)               智慧场馆 (epe.pku.edu.cn/venue-server) — sports venues, read-only
+    Uses: common for IAAA (app_id=ty) → GET /ggtypt/dologin → cookie sso_pku_token →
+          POST /api/login (header sso-token) → POST /roleLogin roleid=3 → header cgAuthorization.
+    Every request is signed (app-key / timestamp / sign = md5 over path + sorted params; GET adds
+          nocache) — `parse::sign`, unit-tested with a vector checked against window.setSign.
+    Features: crowd, sports (+ bookable sites), slots grid (reservationStatus 1 = free), orders,
+          notices, open (booking URL). No captcha solving / order submit: the user books in the browser.
+
 info-spider (bin)          WeChat Official Account article crawler
     Standalone: own session.rs, own login flow (WeChat QR, not IAAA)
     Config: ~/.config/info-spider/ (separate from common Store)
@@ -193,6 +229,10 @@ pku-cli (bin meta)         Meta crate that re-exports the per-service binaries s
 - bdkj: `app_id="bdkj"`, redirect to `https://bdkj.pku.edu.cn/login/oauth`
 - cwpay: `app_id="CWSF"`, redirect to `http://cwpay.pku.edu.cn/dealcas` (X-Token from the dealcas redirect)
 - disk: `app_id="anyshare"`, redirect to `https://disk.pku.edu.cn/oauth2/signin` (inside AnyShare's OAuth2 login challenge)
+- venues: `app_id="ty"`, redirect to `https://epe.pku.edu.cn/ggtypt/dologin` (→ sso_pku_token → api/login → roleLogin)
+- fanxb / xiaobei / zhixue: `app_id="portal2017"` (portal), then `common::portal::app_redirect` with portal
+  appId `recpku` / `xiaobei` / `aiassistant` → one-time token → `/_api/public/iaaa/finish` (fanxb, xiaobei)
+  or `/api/validate?token=` (zhixue)
 
 After IAAA returns a token, each crate has its own `complete_*_login()` that exchanges the token with the target service and saves session+cookies.
 
@@ -244,3 +284,4 @@ Both set a realistic User-Agent. All builders call `tls::apply_extra_roots()` fr
 - `docs/treehole-api.md` — Treehole REST API spec with endpoint details
 - `docs/wechat-mp-flow.md` — Step-by-step WeChat MP login flow notes
 - `docs/stu-mail-api.md` — Student mail (@stu.pku.edu.cn, NetEase 企业邮) login (RSA + SMS 2FA) and the `/js6/s` mail RPC
+- `docs/portal-apps-api.md` — Info-portal app hand-off and the web APIs of 饭小北 (fanxb), 小北 (xiaobei), 小北智学 (zhixue), 智慧场馆 (venues), 畅行清华
