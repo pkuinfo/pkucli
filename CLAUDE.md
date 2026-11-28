@@ -26,6 +26,10 @@ cargo build --release --bin fanxb
 cargo build --release --bin xiaobei
 cargo build --release --bin zhixue
 cargo build --release --bin venues
+cargo build --release --bin simso
+cargo build --release --bin shuttle
+cargo build --release --bin repair      # and --bin people, both in pku-campus-services
+cargo build --release --bin hospital
 
 # Note: the bin name `course` exists in BOTH `pku-course` and `pku-cli`.
 # When running, disambiguate with `-p`: `cargo run -p pku-course --bin course -- ...`
@@ -60,7 +64,7 @@ cargo test --workspace
 
 ## Architecture
 
-19 crates in a Cargo workspace. One shared library (`common`), one meta install bundle (`pku-cli`), the rest are CLI binaries against PKU services.
+23 crates in a Cargo workspace. One shared library (`common`), one meta install bundle (`pku-cli`), the rest are CLI binaries against PKU services.
 
 ```
 common (pkuinfo-common, lib)    Shared: IAAA auth, OTP, session/cookie persistence, QR, credential resolution, captcha, TLS
@@ -74,6 +78,11 @@ common (pkuinfo-common, lib)    Shared: IAAA auth, OTP, session/cookie persisten
     │                      util/appSysRedir.do?appId=… → one-time token in Location) and a shared
     │                      IAAA entry `iaaa_login(config, otp_dir, Password|Qr|Silent)`; Silent only
     │                      uses keyring/env (for one automatic re-login when a session dies)
+    │                      Also `app_redirect_with` / `login_and_redirect` (extra hand-off params such as
+    │                      simso's `p1=<portletId>`), `upgrade_http` and `follow_hops` (manual redirects that
+    │                      stay on a host list, http→https for those hosts).
+    │   (otp.rs also has `fresh_otp`: finds a bound 手机令牌 in this or any sibling crate's config dir and
+    │    waits out a 30 s window rollover; used for the second factor of simso / hospital.)
     └── tls.rs             Embedded GlobalSign AlphaSSL CA 2025 intermediate cert — fixes broken
                            chain on course.pku.edu.cn (server omits correct intermediate); call
                            `tls::apply_extra_roots(builder)` in every crate's client.rs
@@ -198,6 +207,45 @@ venues (bin)               智慧场馆 (epe.pku.edu.cn/venue-server) — sports
     Features: crowd, sports (+ bookable sites), slots grid (reservationStatus 1 = free), orders,
           notices, open (booking URL). No captcha solving / order submit: the user books in the browser.
 
+simso (bin)                学生信息服务 (simso.pku.edu.cn) — 访客预约 / 出入校状态 / 四六级成绩
+    Uses: common::portal hand-off (appId=simso-biz&p1=sadEpiVisitorAppt) → GET /ssapi/simsoLogin?token=T
+          (header X-Requested-With) → `{sid, xh}` + `SESSION` cookie (Path=/ssapi). Every call is
+          `/ssapi/<path>?sid=&_sk=<学号>`; errorCode 2/3/5 or 401 → one silent re-login. The token is
+          single use and expires in ~8 min.
+    Visitor (燕园): getSqzt (dates/gates/rules) → saveSqxx (JSON) → sendEcyzCode (type byz|opt|sms|wx) →
+          submitSqxx?code=; cancel = cancelSubmit (only 已提交 + 未审核). `add`/`submit`/`cancel` preview
+          unless --yes. Second factor `opt` uses `common::otp::fresh_otp`, else a prompt / PKU_SMS_CODE;
+          non-interactive without a code stops after saving and prints `visitor submit <id> --code …`.
+    Also `entry` (epiApply/getJrsqxx + getSqxxHis) and `cet` (ec/cet46/stuScore/getStuBasicAndScoreInfo).
+
+shuttle (bin)              新燕园班车预约 (wproc.pku.edu.cn) — campus network only
+    Uses: portal appId=process → process.pku.edu.cn cas-login (PHPSESSID) → pku-seal/login?targetAppId=wproc
+          → 302 …&token=T2 → wproc /api/login/main?token=T2 → wproc PHPSESSID. Off campus the first hop
+          times out and the CLI says so. Answers `{e, m, d}` (e 10042/100421 = session lost).
+    API: resource-info-margin (seat grid, total 0 = no bus), my-list-time, launch (form; routes have
+          is_verify 0), single-time-cancel (only for an appointment in the user's own list).
+          `book`/`cancel` preview unless --yes.
+
+campus-services (lib, bins `repair` + `people`)
+    repair: 我要报修 (wxsp.pku.edu.cn/bxsp2020). Portal appId=bxsp → ssoLogin.do (http→https) → JSESSIONID.
+          retrPrivateSheets.do?personId=&status= (personId is ALWAYS the session's student ID — the service
+          answers for any id) and submitPersonalApply.do (multipart in the page's field order; applyName is
+          remembered in `profile.json`). `submit` previews unless --yes.
+    people: 人员查询 (portal.pku.edu.cn/publicQuery), appId=portalPublicQuery&p1=personQuery.
+          retrDeptList.do + personQuery/query.do; a student sees name/unit/category only.
+    Shared sign-in in `session.rs` (a `Service` table per bin); stores `~/.config/info/repair|people/`.
+
+hospital (bin)             校医院 (222.29.72.252) — campus network only, plain HTTP
+    Allow-list: `client::guard` admits only http://222.29.72.252 (80) and :8080; every request and every
+          redirect hop passes it (unit-tested). No proxy.
+    i看牙: portal appId=dentistAppointment → iaaaback.html?token=T → POST /api/api/accounts/validate
+          → user {token,userid,username,phone,children1..3} in session.json; calls are
+          POST /api/Appt/<op>?sessionKey=&uid=… (no cookie). Writes (Upload/UpdateAppt) are never replayed.
+    Reports: appId=healthRecord → :8080/hospital/portalSSOLogin.do → JSESSIONID (signed in lazily). Second
+          factor per session: getCheckCodePass.do → validOTPCode.do (bound TOTP via `fresh_otp`, else
+          `--code`/prompt) or sendSMSCode.do + validSMSCode.do. `report` writes the PDF to --out (mode 600).
+    `book`/`cancel` preview unless --yes.
+
 info-spider (bin)          WeChat Official Account article crawler
     Standalone: own session.rs, own login flow (WeChat QR, not IAAA)
     Config: ~/.config/info-spider/ (separate from common Store)
@@ -230,6 +278,9 @@ pku-cli (bin meta)         Meta crate that re-exports the per-service binaries s
 - cwpay: `app_id="CWSF"`, redirect to `http://cwpay.pku.edu.cn/dealcas` (X-Token from the dealcas redirect)
 - disk: `app_id="anyshare"`, redirect to `https://disk.pku.edu.cn/oauth2/signin` (inside AnyShare's OAuth2 login challenge)
 - venues: `app_id="ty"`, redirect to `https://epe.pku.edu.cn/ggtypt/dologin` (→ sso_pku_token → api/login → roleLogin)
+- simso / shuttle / repair / people / hospital: `app_id="portal2017"` (portal), then `common::portal::login_and_redirect`
+  with portal appId `simso-biz` (+`p1`) / `process` / `bxsp` / `portalPublicQuery` (+`p1`) / `dentistAppointment` and
+  `healthRecord`; each app then redeems the one-time token itself (see the crate entries above)
 - fanxb / xiaobei / zhixue: `app_id="portal2017"` (portal), then `common::portal::app_redirect` with portal
   appId `recpku` / `xiaobei` / `aiassistant` → one-time token → `/_api/public/iaaa/finish` (fanxb, xiaobei)
   or `/api/validate?token=` (zhixue)
@@ -247,7 +298,7 @@ After IAAA returns a token, each crate has its own `complete_*_login()` that exc
 
 ## Session & Config Storage
 
-Treehole/course/campuscard/elective/cwfw/bdkj use `pkuinfo_common::session::Store::new(APP_NAME)` → `~/.config/info/<name>/`:
+Treehole/course/campuscard/elective/cwfw/bdkj/simso/shuttle/repair/people/hospital use `pkuinfo_common::session::Store::new(APP_NAME)` → `~/.config/info/<name>/`:
 - `session.json` — token, expires_at, uid, created_at, extra (serde_json::Value)
 - `cookies.json` — reqwest CookieStore serialized
 - Per-crate ad-hoc state may live alongside in the same directory (e.g. `bdkj/groups.json`).
@@ -278,10 +329,13 @@ Both set a realistic User-Agent. All builders call `tls::apply_extra_roots()` fr
   questions. The `treehole` skill claims 课表/schedule/calendar; `course` and `elective`
   explicitly disclaim them. Update the relevant SKILL.md when responsibilities shift, or
   duplicate skills will get triggered for the same question.
+  Likewise: `simso` owns 访客 / 出入校 / 四六级成绩, `shuttle` owns 班车, `hospital` 校医院 (i看牙, 体检/检验/检查报告),
+  `repair` 报修 and `people` 人员查询; `venues` (sports courts), `bdkj` (研讨室) and `course` (教学网成绩) disclaim them.
 
 ## Documentation
 
 - `docs/treehole-api.md` — Treehole REST API spec with endpoint details
 - `docs/wechat-mp-flow.md` — Step-by-step WeChat MP login flow notes
 - `docs/stu-mail-api.md` — Student mail (@stu.pku.edu.cn, NetEase 企业邮) login (RSA + SMS 2FA) and the `/js6/s` mail RPC
+- `docs/portal-services-api.md` — Web APIs of the portal's service apps: venue booking, 访客/出入校/四六级 (simso), 班车 (wproc), 校医院, 报修, 人员查询
 - `docs/portal-apps-api.md` — Info-portal app hand-off and the web APIs of 饭小北 (fanxb), 小北 (xiaobei), 小北智学 (zhixue), 智慧场馆 (venues), 畅行清华

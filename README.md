@@ -214,6 +214,55 @@ venues slots 五四 羽毛球 --date 2026-11-29
 venues open 86                        # Booking page for the user
 ```
 
+### Simso — 学生信息服务（访客 / 出入校 / 四六级）
+
+Visitor appointments for 燕园 (form, list, add, cancel), campus entry/exit status and CET-4/6 scores (simso.pku.edu.cn). Adding, submitting and cancelling preview unless `--yes`; submitting needs a second factor — your bound 手机令牌 is filled in automatically, otherwise you enter the SMS code.
+
+```bash
+simso login -p
+simso visitor form                    # Bookable dates, gates, rules
+simso visitor add --date 2026-11-29 --time 10:00 --gate 南门 --reason 父母探望 \
+  --name 张三 --phone 138xxxxxxxx --id-number <id>      # Preview; add --yes to submit
+simso visitor list                    # Review state of my appointments
+simso cet                             # CET-4/6 scores
+```
+
+### Shuttle — 新燕园班车预约（校园网）
+
+Seats left on the 燕园–新燕园 commuter shuttle, your bookings, book and cancel (wproc.pku.edu.cn). Campus network only. Book and cancel preview unless `--yes`.
+
+```bash
+shuttle login -p
+shuttle seats --upcoming              # Today's remaining departures and seats
+shuttle book -r 7 --date 2026-11-30 --time 07:00      # Preview; add --yes to book
+shuttle mine
+```
+
+### Repair & People — 我要报修 / 人员查询
+
+`repair` lists and files requests with 校园环境与后勤报修平台 (submit previews unless `--yes`; the reporter's student ID always comes from your login). `people` searches the university directory by name and unit (students see name, unit and category only).
+
+```bash
+repair login -p
+repair list
+repair submit --phone 138xxxxxxxx --address "理科1号楼 304 室" --content "走廊灯管坏了"   # Preview
+people search 张三 -u 物理学院
+```
+
+### Hospital — 校医院（i看牙 / 报告，校园网）
+
+i看牙 dental booking (departments, doctors, free slots, your appointments, book, cancel) and the health / lab / exam reports (list, download a PDF to a file you name). Plain HTTP to the campus hospital host only, campus network only. Book and cancel preview unless `--yes`; reports need a second factor (手机令牌 auto-filled, else SMS code).
+
+```bash
+hospital login -p
+hospital departments                  # Which projects have numbers
+hospital doctors --need 26
+hospital slots --need 26 --doctor 57
+hospital book --need 26 --doctor 57 --slot <号源>      # Preview; add --yes to book
+hospital reports --kind lab
+hospital report --kind lab --date 20261101 --out lab.pdf
+```
+
 ### Info Spider — 微信公众号爬虫
 
 WeChat Official Account article crawler (standalone auth, not IAAA).
@@ -270,6 +319,10 @@ Available tools:
 - xiaobei: ask the official campus knowledge-base assistant
 - zhixue: course AI tutors — courses, join/leave (preview unless --yes), ask
 - venues: sports venues — crowd, free courts, my bookings (read-only)
+- simso: visitor appointments, campus entry status, CET scores (visitor add/submit/cancel preview unless --yes)
+- shuttle: 新燕园 shuttle seats and bookings, campus network only (book/cancel preview unless --yes)
+- repair: 后勤报修 list/submit (submit previews unless --yes); people: directory search by name/unit
+- hospital: 校医院 i看牙 booking and health reports, campus network only (book/cancel preview unless --yes)
 - info-spider: crawl WeChat official account articles
 - info-auth: manage IAAA credentials (store/check/clear)
 
@@ -334,3 +387,7 @@ Credential resolution order:
 | [`pku-xiaobei`](https://crates.io/crates/pku-xiaobei) | bin | 小北 campus Q&A CLI |
 | [`pku-zhixue`](https://crates.io/crates/pku-zhixue) | bin | 小北智学 course tutors CLI |
 | [`pku-venues`](https://crates.io/crates/pku-venues) | bin | 智慧场馆 sports venues CLI |
+| [`pku-simso`](https://crates.io/crates/pku-simso) | bin | 学生信息服务 visitors / entry / CET CLI |
+| [`pku-shuttle`](https://crates.io/crates/pku-shuttle) | bin | 新燕园班车预约 CLI |
+| [`pku-campus-services`](https://crates.io/crates/pku-campus-services) | bin | `repair` (我要报修) and `people` (人员查询) CLIs |
+| [`pku-hospital`](https://crates.io/crates/pku-hospital) | bin | 校医院 i看牙 and reports CLI |
