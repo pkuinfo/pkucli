@@ -1,0 +1,39 @@
+{
+ "code": 200,
+ "data": [
+  {
+   "venueId": 39,
+   "siteId": 80,
+   "inCount": 126,
+   "siteName": "室外区域",
+   "venueName": "五四体育中心",
+   "campusName": "本部"
+  },
+  {
+   "venueId": 38,
+   "siteId": 67,
+   "inCount": 39,
+   "siteName": "游泳馆",
+   "venueName": "邱德拔体育馆",
+   "campusName": "本部"
+  },
+  {
+   "venueId": 40,
+   "siteId": 88,
+   "inCount": 54,
+   "siteName": "健身房",
+   "venueName": "理教健身中心",
+   "campusName": "本部"
+  },
+  {
+   "venueId": 38,
+   "siteId": 62,
+   "inCount": 50,
+   "siteName": "健身厅",
+   "venueName": "邱德拔体育馆",
+   "campusName": "本部"
+  }
+ ],
+ "message": "OK",
+ "messageEn": null
+}

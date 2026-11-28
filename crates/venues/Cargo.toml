@@ -1,0 +1,33 @@
+[package]
+name = "pku-venues"
+description = "智慧场馆（epe.pku.edu.cn，北大体育场馆人流 / 空闲场地 / 我的预约）CLI 客户端"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["pku", "sports", "venue", "cli"]
+categories = ["command-line-utilities"]
+
+[[bin]]
+name = "venues"
+path = "src/main.rs"
+
+[lib]
+name = "pku_venues"
+path = "src/lib.rs"
+
+[dependencies]
+pkuinfo-common.workspace = true
+clap.workspace = true
+tokio.workspace = true
+reqwest.workspace = true
+reqwest_cookie_store.workspace = true
+cookie_store.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+colored.workspace = true
+chrono.workspace = true
+base64.workspace = true
+md-5 = "0.10"

@@ -1,0 +1,61 @@
+{
+ "code": 200,
+ "data": {
+  "venueSiteInfo": {
+   "38": [
+    {
+     "id": 60,
+     "siteName": "羽毛球场",
+     "venueName": "邱德拔体育馆",
+     "campusName": "本部",
+     "venueId": 38,
+     "isSupportReservation": 1,
+     "sportType": 156,
+     "sportName": "羽毛球",
+     "openStartDate": "06:50",
+     "openEndDate": "23:00",
+     "siteTelephone": null,
+     "spaceCount": 12
+    }
+   ],
+   "39": [
+    {
+     "id": 86,
+     "siteName": "羽毛球馆",
+     "venueName": "五四体育中心",
+     "campusName": "本部",
+     "venueId": 39,
+     "isSupportReservation": 1,
+     "sportType": 156,
+     "sportName": "羽毛球",
+     "openStartDate": "06:50",
+     "openEndDate": "23:00",
+     "siteTelephone": "010-62756521",
+     "spaceCount": 9
+    }
+   ]
+  },
+  "reservationNumMax": 2,
+  "venueInfo": {
+   "146": [
+    {
+     "id": 38,
+     "venueName": "邱德拔体育馆",
+     "campusId": 146,
+     "venuePhoto": "37342e9f90fc4d33b2b3657deb0b3531",
+     "enName": null
+    },
+    {
+     "id": 39,
+     "venueName": "五四体育中心",
+     "campusId": 146,
+     "venuePhoto": "d1ebe897853a42a68a687d20f3e118b6",
+     "enName": null
+    }
+   ]
+  },
+  "advanceReservationDays": 4
+ },
+ "message": "OK",
+ "messageEn": null
+}

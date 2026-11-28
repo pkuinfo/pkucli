@@ -1,0 +1,249 @@
+{
+ "code": 200,
+ "data": {
+  "catalogList": [],
+  "indexPictureList": [
+   {
+    "id": 4,
+    "pictureName": "shouyew",
+    "imgUid": "789cd1e1bdb349a292fadc02f6e8c744"
+   }
+  ],
+  "articleList": [
+   {
+    "id": 207,
+    "title": "关于11月13-14日邱德拔羽毛球场地调整开放时间的通知",
+    "articleType": 1,
+    "linkPath": null,
+    "content": "<p>2026年11月14日邱德拔体育馆羽毛球场地将承接学校招聘会活动，开放时间调整如下：</p><ol class=\"list-paddingleft-2\" style=\"list-style-type:decimal;\"><li><p>2026年11月13日 22:00-23:00 羽毛球场地暂停开放</p></li><li><p>2026年11月14日 8:00-16:00 羽毛球场地暂停开放<br /></p></li></ol>",
+    "catalogId": 1,
+    "shortContent": "关于11月13-14日邱德拔羽毛球场地调整开放时间的通知，师生可扫码浏览或登录智慧场馆首页通知公告进行查询。",
+    "gmtCreate": "2026-10-30 11:15:46",
+    "enName": null,
+    "enContent": null
+   },
+   {
+    "id": 208,
+    "title": "关于2026年11月6-8日第一体育馆足球场调整开放时间的通知",
+    "articleType": 1,
+    "linkPath": null,
+    "content": "<p>2026年11月6日、7日、8日，2026第三届亚瑟士———北大接力赛在一体足球场地举办，场地在此暂停开放，请大家相互转告！</p>",
+    "catalogId": 1,
+    "shortContent": "关于2026年11月6-8日第一体育馆足球场调整开放时间的通知，师生可扫码浏览或登录智慧场馆首页通知公告进行查询。",
+    "gmtCreate": "2026-11-02 15:54:24",
+    "enName": null,
+    "enContent": null
+   }
+  ],
+  "sportList": [
+   {
+    "id": 153,
+    "codekey": "BASKETBALL",
+    "codename": "篮球",
+    "enName": null
+   },
+   {
+    "id": 154,
+    "codekey": "FOOTBALL",
+    "codename": "足球",
+    "enName": null
+   },
+   {
+    "id": 155,
+    "codekey": "TABLE TENNIS",
+    "codename": "乒乓球",
+    "enName": null
+   },
+   {
+    "id": 156,
+    "codekey": "BADMINTON",
+    "codename": "羽毛球",
+    "enName": null
+   },
+   {
+    "id": 157,
+    "codekey": "FITNESS",
+    "codename": "健身",
+    "enName": null
+   },
+   {
+    "id": 158,
+    "codekey": "DANCING",
+    "codename": "操舞",
+    "enName": null
+   },
+   {
+    "id": 159,
+    "codekey": "SWIM",
+    "codename": "游泳",
+    "enName": null
+   },
+   {
+    "id": 172,
+    "codekey": "BOXING",
+    "codename": "拳击",
+    "enName": null
+   }
+  ],
+  "venueList": [
+   {
+    "venueId": 38,
+    "venueName": "邱德拔体育馆",
+    "campusName": null,
+    "venuePhoto": "37342e9f90fc4d33b2b3657deb0b3531",
+    "siteCount": 31,
+    "enName": null,
+    "enCampusName": null,
+    "siteList": [
+     {
+      "siteId": 128,
+      "siteName": "智慧健康驿站",
+      "venueName": "邱德拔体育馆",
+      "campusName": "本部",
+      "meetingType": null,
+      "enSiteName": null,
+      "enVenueName": null,
+      "enCampusName": null
+     },
+     {
+      "siteId": 60,
+      "siteName": "羽毛球场",
+      "venueName": "邱德拔体育馆",
+      "campusName": "本部",
+      "meetingType": null,
+      "enSiteName": null,
+      "enVenueName": null,
+      "enCampusName": null
+     },
+     {
+      "siteId": 68,
+      "siteName": "B2篮球半/全场",
+      "venueName": "邱德拔体育馆",
+      "campusName": "本部",
+      "meetingType": null,
+      "enSiteName": null,
+      "enVenueName": null,
+      "enCampusName": null
+     },
+     {
+      "siteId": 115,
+      "siteName": "B2篮排球全场",
+      "venueName": "邱德拔体育馆",
+      "campusName": "本部",
+      "meetingType": null,
+      "enSiteName": null,
+      "enVenueName": null,
+      "enCampusName": null
+     },
+     {
+      "siteId": 62,
+      "siteName": "健身厅",
+      "venueName": "邱德拔体育馆",
+      "campusName": "本部",
+      "meetingType": null,
+      "enSiteName": null,
+      "enVenueName": null,
+      "enCampusName": null
+     }
+    ]
+   },
+   {
+    "venueId": 39,
+    "venueName": "五四体育中心",
+    "campusName": null,
+    "venuePhoto": "d1ebe897853a42a68a687d20f3e118b6",
+    "siteCount": 19,
+    "enName": null,
+    "enCampusName": null,
+    "siteList": [
+     {
+      "siteId": 86,
+      "siteName": "羽毛球馆",
+      "venueName": "五四体育中心",
+      "campusName": "本部",
+      "meetingType": null,
+      "enSiteName": null,
+      "enVenueName": null,
+      "enCampusName": null
+     },
+     {
+      "siteId": 84,
+      "siteName": "室外排球场",
+      "venueName": "五四体育中心",
+      "campusName": "本部",
+      "meetingType": null,
+      "enSiteName": null,
+      "enVenueName": null,
+      "enCampusName": null
+     },
+     {
+      "siteId": 83,
+      "siteName": "室外小足球场",
+      "venueName": "五四体育中心",
+      "campusName": "本部",
+      "meetingType": null,
+      "enSiteName": null,
+      "enVenueName": null,
+      "enCampusName": null
+     },
+     {
+      "siteId": 85,
+      "siteName": "室外网球场",
+      "venueName": "五四体育中心",
+      "campusName": "本部",
+      "meetingType": null,
+      "enSiteName": null,
+      "enVenueName": null,
+      "enCampusName": null
+     },
+     {
+      "siteId": 82,
+      "siteName": "室外篮球场",
+      "venueName": "五四体育中心",
+      "campusName": "本部",
+      "meetingType": null,
+      "enSiteName": null,
+      "enVenueName": null,
+      "enCampusName": null
+     }
+    ]
+   }
+  ],
+  "hotSiteList": [
+   {
+    "siteId": 67,
+    "siteName": "游泳馆",
+    "venueName": "邱德拔体育馆",
+    "campusName": "本部",
+    "sitePhoto": "19fd9e50a3044253a131a9c7b08f8860",
+    "enSiteName": null,
+    "enVenueName": null,
+    "enCampusName": null
+   },
+   {
+    "siteId": 64,
+    "siteName": "B1台球厅",
+    "venueName": "邱德拔体育馆",
+    "campusName": "本部",
+    "sitePhoto": "65613ac484f2431cbfddb1017ee49e82",
+    "enSiteName": null,
+    "enVenueName": null,
+    "enCampusName": null
+   },
+   {
+    "siteId": 86,
+    "siteName": "羽毛球馆",
+    "venueName": "五四体育中心",
+    "campusName": "本部",
+    "sitePhoto": "08a00c0c86a64882b30608de842b39ac",
+    "enSiteName": null,
+    "enVenueName": null,
+    "enCampusName": null
+   }
+  ],
+  "moduleList": null,
+  "linkList": null
+ },
+ "message": "OK",
+ "messageEn": null
+}

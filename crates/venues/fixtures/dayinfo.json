@@ -1,0 +1,467 @@
+{
+ "code": 200,
+ "data": {
+  "advanceReservationDays": 4,
+  "reservationTotalNum": 1,
+  "isTakeUp": 0,
+  "takeUpExplain": null,
+  "groupInfo": null,
+  "reservationDateList": [
+   "2026-11-28"
+  ],
+  "spaceTimeInfo": [
+   {
+    "id": 19416,
+    "beginTime": "08:00",
+    "endTime": "09:00",
+    "limitRoles": null
+   },
+   {
+    "id": 19417,
+    "beginTime": "09:00",
+    "endTime": "10:00",
+    "limitRoles": null
+   },
+   {
+    "id": 19418,
+    "beginTime": "10:00",
+    "endTime": "11:00",
+    "limitRoles": null
+   },
+   {
+    "id": 19419,
+    "beginTime": "11:00",
+    "endTime": "12:00",
+    "limitRoles": null
+   },
+   {
+    "id": 19420,
+    "beginTime": "12:00",
+    "endTime": "13:00",
+    "limitRoles": null
+   },
+   {
+    "id": 19421,
+    "beginTime": "13:00",
+    "endTime": "14:00",
+    "limitRoles": null
+   },
+   {
+    "id": 19422,
+    "beginTime": "14:00",
+    "endTime": "15:00",
+    "limitRoles": null
+   },
+   {
+    "id": 19423,
+    "beginTime": "15:00",
+    "endTime": "16:00",
+    "limitRoles": null
+   },
+   {
+    "id": 19424,
+    "beginTime": "16:00",
+    "endTime": "17:00",
+    "limitRoles": null
+   },
+   {
+    "id": 19425,
+    "beginTime": "17:00",
+    "endTime": "18:00",
+    "limitRoles": null
+   },
+   {
+    "id": 19426,
+    "beginTime": "18:00",
+    "endTime": "19:00",
+    "limitRoles": null
+   },
+   {
+    "id": 19427,
+    "beginTime": "19:00",
+    "endTime": "20:00",
+    "limitRoles": null
+   },
+   {
+    "id": 19428,
+    "beginTime": "20:00",
+    "endTime": "21:00",
+    "limitRoles": null
+   },
+   {
+    "id": 19429,
+    "beginTime": "21:00",
+    "endTime": "22:00",
+    "limitRoles": null
+   },
+   {
+    "id": 19430,
+    "beginTime": "22:00",
+    "endTime": "23:00",
+    "limitRoles": "4,6"
+   }
+  ],
+  "reservationDateSpaceInfo": {
+   "2026-11-28": [
+    {
+     "19423": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 15:00",
+      "endDate": "2026-11-28 16:00",
+      "spaceName": "1号",
+      "orderType": 1
+     },
+     "19422": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 14:00",
+      "endDate": "2026-11-28 15:00",
+      "spaceName": "1号",
+      "orderType": 1
+     },
+     "19425": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 17:00",
+      "endDate": "2026-11-28 18:00",
+      "spaceName": "1号",
+      "orderType": 1
+     },
+     "19424": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 16:00",
+      "endDate": "2026-11-28 17:00",
+      "spaceName": "1号",
+      "orderType": 1
+     },
+     "19430": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 22:00",
+      "endDate": "2026-11-28 23:00",
+      "spaceName": "1号",
+      "orderType": 1
+     },
+     "19421": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 13:00",
+      "endDate": "2026-11-28 14:00",
+      "spaceName": "1号",
+      "orderType": 1
+     },
+     "19420": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 12:00",
+      "endDate": "2026-11-28 13:00",
+      "spaceName": "1号",
+      "orderType": 1
+     },
+     "venueSpaceGroupId": null,
+     "spaceName": "1号",
+     "enSpaceName": null,
+     "19419": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 11:00",
+      "endDate": "2026-11-28 12:00",
+      "spaceName": "1号",
+      "orderType": 1
+     },
+     "id": 155,
+     "venueSiteId": 60,
+     "19416": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 08:00",
+      "endDate": "2026-11-28 09:00",
+      "spaceName": "1号",
+      "orderType": 1
+     },
+     "19427": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 19:00",
+      "endDate": "2026-11-28 20:00",
+      "spaceName": "1号",
+      "orderType": 1
+     },
+     "19426": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 18:00",
+      "endDate": "2026-11-28 19:00",
+      "spaceName": "1号",
+      "orderType": 1
+     },
+     "19418": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 10:00",
+      "endDate": "2026-11-28 11:00",
+      "spaceName": "1号",
+      "orderType": 1
+     },
+     "19429": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 21:00",
+      "endDate": "2026-11-28 22:00",
+      "spaceName": "1号",
+      "orderType": 1
+     },
+     "19417": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 09:00",
+      "endDate": "2026-11-28 10:00",
+      "spaceName": "1号",
+      "orderType": 1
+     },
+     "19428": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 20:00",
+      "endDate": "2026-11-28 21:00",
+      "spaceName": "1号",
+      "orderType": 1
+     }
+    },
+    {
+     "19423": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 15:00",
+      "endDate": "2026-11-28 16:00",
+      "spaceName": "10号",
+      "orderType": 1
+     },
+     "19422": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 14:00",
+      "endDate": "2026-11-28 15:00",
+      "spaceName": "10号",
+      "orderType": 1
+     },
+     "19425": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 17:00",
+      "endDate": "2026-11-28 18:00",
+      "spaceName": "10号",
+      "orderType": 1
+     },
+     "19424": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 16:00",
+      "endDate": "2026-11-28 17:00",
+      "spaceName": "10号",
+      "orderType": 1
+     },
+     "19430": {
+      "reservationStatus": 3,
+      "startDate": "2026-11-28 22:00",
+      "endDate": "2026-11-28 23:00",
+      "spaceName": "10号",
+      "orderType": 1
+     },
+     "19421": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 13:00",
+      "endDate": "2026-11-28 14:00",
+      "spaceName": "10号",
+      "orderType": 1
+     },
+     "19420": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 12:00",
+      "endDate": "2026-11-28 13:00",
+      "spaceName": "10号",
+      "orderType": 1
+     },
+     "venueSpaceGroupId": null,
+     "spaceName": "10号",
+     "enSpaceName": null,
+     "19419": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 11:00",
+      "endDate": "2026-11-28 12:00",
+      "spaceName": "10号",
+      "orderType": 5
+     },
+     "id": 164,
+     "venueSiteId": 60,
+     "19416": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 08:00",
+      "endDate": "2026-11-28 09:00",
+      "spaceName": "10号",
+      "orderType": 1
+     },
+     "19427": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 19:00",
+      "endDate": "2026-11-28 20:00",
+      "spaceName": "10号",
+      "orderType": 1
+     },
+     "19426": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 18:00",
+      "endDate": "2026-11-28 19:00",
+      "spaceName": "10号",
+      "orderType": 1
+     },
+     "19418": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 10:00",
+      "endDate": "2026-11-28 11:00",
+      "spaceName": "10号",
+      "orderType": 5
+     },
+     "19429": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 21:00",
+      "endDate": "2026-11-28 22:00",
+      "spaceName": "10号",
+      "orderType": 1
+     },
+     "19417": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 09:00",
+      "endDate": "2026-11-28 10:00",
+      "spaceName": "10号",
+      "orderType": 5
+     },
+     "19428": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 20:00",
+      "endDate": "2026-11-28 21:00",
+      "spaceName": "10号",
+      "orderType": 1
+     }
+    },
+    {
+     "19423": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 15:00",
+      "endDate": "2026-11-28 16:00",
+      "spaceName": "12号",
+      "orderType": 1
+     },
+     "19422": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 14:00",
+      "endDate": "2026-11-28 15:00",
+      "spaceName": "12号",
+      "orderType": 1
+     },
+     "19425": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 17:00",
+      "endDate": "2026-11-28 18:00",
+      "spaceName": "12号",
+      "orderType": 1
+     },
+     "19424": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 16:00",
+      "endDate": "2026-11-28 17:00",
+      "spaceName": "12号",
+      "orderType": 1
+     },
+     "19430": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 22:00",
+      "endDate": "2026-11-28 23:00",
+      "spaceName": "12号",
+      "orderType": 1
+     },
+     "19421": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 13:00",
+      "endDate": "2026-11-28 14:00",
+      "spaceName": "12号",
+      "orderType": 1
+     },
+     "19420": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 12:00",
+      "endDate": "2026-11-28 13:00",
+      "spaceName": "12号",
+      "orderType": 1
+     },
+     "venueSpaceGroupId": null,
+     "spaceName": "12号",
+     "enSpaceName": null,
+     "19419": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 11:00",
+      "endDate": "2026-11-28 12:00",
+      "spaceName": "12号",
+      "orderType": 1
+     },
+     "id": 166,
+     "venueSiteId": 60,
+     "19416": {
+      "reservationStatus": 2,
+      "startDate": "2026-11-28 08:00",
+      "endDate": "2026-11-28 09:00",
+      "spaceName": "12号",
+      "orderType": null
+     },
+     "19427": {
+      "reservationStatus": 1,
+      "startDate": "2026-11-28 19:00",
+      "endDate": "2026-11-28 20:00",
+      "spaceName": "12号",
+      "orderType": null
+     },
+     "19426": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 18:00",
+      "endDate": "2026-11-28 19:00",
+      "spaceName": "12号",
+      "orderType": 1
+     },
+     "19418": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 10:00",
+      "endDate": "2026-11-28 11:00",
+      "spaceName": "12号",
+      "orderType": 1
+     },
+     "19429": {
+      "reservationStatus": 1,
+      "startDate": "2026-11-28 21:00",
+      "endDate": "2026-11-28 22:00",
+      "spaceName": "12号",
+      "orderType": null
+     },
+     "19417": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 09:00",
+      "endDate": "2026-11-28 10:00",
+      "spaceName": "12号",
+      "orderType": 1
+     },
+     "19428": {
+      "reservationStatus": 4,
+      "startDate": "2026-11-28 20:00",
+      "endDate": "2026-11-28 21:00",
+      "spaceName": "12号",
+      "orderType": 1
+     }
+    }
+   ]
+  },
+  "weekDisplay": false,
+  "token": "00000000-0000-0000-0000-000000000000",
+  "orderParamView": {
+   "phone": null,
+   "isForceBindMobile": 0,
+   "buddyList": [],
+   "isCaptchaCheck": 1
+  },
+  "siteParam": {
+   "venueSiteId": 60,
+   "siteName": "羽毛球场",
+   "venueName": "邱德拔体育馆",
+   "campusName": "本部",
+   "buddyNumMax": 5,
+   "buddyNumMin": 0,
+   "buddyFamilyNumMax": 0,
+   "reservationHour": 12
+  },
+  "isFee": 1,
+  "notReserveType": null
+ },
+ "message": "OK",
+ "messageEn": null
+}
