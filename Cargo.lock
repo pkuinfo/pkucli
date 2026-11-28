@@ -2642,6 +2642,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "pku-shuttle"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "clap",
+ "colored",
+ "cookie_store 0.21.1",
+ "pkuinfo-common",
+ "reqwest",
+ "reqwest_cookie_store",
+ "serde",
+ "serde_json",
+ "tokio",
+ "url",
+]
+
+[[package]]
 name = "pku-simso"
 version = "0.1.0"
 dependencies = [

@@ -1,0 +1,3 @@
+{"e":0,"m":"操作成功","d":{"7":[
+ {"time_id":39,"sub_id":0,"abscissa":"2026-11-28","yaxis":"07:00","row":{"status":0,"total":"900","margin":895,"info":[],"price":0,"is_sub":0,"close_time":0,"data":[]},"is_sub":0,"lock_model":1,"local_time":"20:04:50","date":"2026-11-28"},
+ {"time_id":40,"sub_id":0,"abscissa":"2026-11-28","yaxis":"10:10","row":{"status":0,"total":0,"margin":0,"info":[],"price":0,"is_sub":0,"close_time":0,"data":[]},"is_sub":0,"lock_model":1,"local_time":"20:04:50","date":"2026-11-28"}]}}

@@ -1,0 +1,32 @@
+[package]
+name = "pku-shuttle"
+description = "新燕园班车预约（wproc.pku.edu.cn）CLI：余座、我的预约、预约与取消"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["pku", "shuttle", "campus", "cli"]
+categories = ["command-line-utilities"]
+
+[[bin]]
+name = "shuttle"
+path = "src/main.rs"
+
+[lib]
+name = "pku_shuttle"
+path = "src/lib.rs"
+
+[dependencies]
+pkuinfo-common.workspace = true
+clap.workspace = true
+tokio.workspace = true
+reqwest.workspace = true
+reqwest_cookie_store.workspace = true
+cookie_store.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+colored.workspace = true
+chrono.workspace = true
+url.workspace = true
