@@ -2,13 +2,12 @@
 
 use crate::api::Api;
 use crate::parse::{self, Departure};
+use crate::parse::{CANCEL, LAUNCH};
 use anyhow::{bail, Result};
 use colored::Colorize;
 
 const GRID: &str = "/site/reservation/resource-info-margin";
 const MINE: &str = "/site/reservation/my-list-time";
-const LAUNCH: &str = "/site/reservation/launch";
-const CANCEL: &str = "/site/reservation/single-time-cancel";
 
 /// 北京时间现在：(YYYY-MM-DD, 当天分钟数)
 fn now_beijing() -> (String, u32) {
@@ -147,7 +146,11 @@ pub async fn cmd_mine(limit: usize, json: bool) -> Result<()> {
     let mut api = Api::new().await?;
     let (total, rows) = own_bookings(&mut api).await?;
     if json {
-        let raw: Vec<_> = rows.iter().take(limit).map(|b| &b.raw).collect();
+        let raw: Vec<_> = rows
+            .iter()
+            .take(limit)
+            .map(|b| pkuinfo_common::replay::scrub_secrets(&b.raw))
+            .collect();
         println!("{}", serde_json::to_string_pretty(&raw)?);
         return Ok(());
     }

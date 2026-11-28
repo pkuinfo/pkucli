@@ -1,11 +1,13 @@
 //! 小北 HTTP 调用（`/_api/chat/*` 等）
 //!
-//! 401 时用 keyring / 环境变量里的凭据自动重新登录一次再重试。
+//! 401 时：读操作（GET）用 keyring / 环境变量里的凭据自动重新登录一次再重试；写操作（POST / PUT /
+//! DELETE）从不重发，清掉会话后让用户重新登录再运行。
 
 use crate::client::{self, BASE};
 use crate::login;
 use crate::parse;
 use anyhow::{anyhow, bail, Context, Result};
+use pkuinfo_common::replay::{is_write_method, write_not_resent};
 use pkuinfo_common::session::Store;
 use reqwest::Method;
 use reqwest_cookie_store::CookieStoreMutex;
@@ -62,6 +64,10 @@ impl Api {
             let text = resp.text().await.context("读取小北响应失败")?;
 
             if status.as_u16() == 401 {
+                if is_write_method(&method) {
+                    self.store.clear()?;
+                    return Err(write_not_resent("小北", "xiaobei login -p"));
+                }
                 if self.relogged {
                     bail!("小北拒绝了新会话，请重新运行 `xiaobei login -p`");
                 }

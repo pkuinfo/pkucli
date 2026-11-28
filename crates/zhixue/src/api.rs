@@ -1,12 +1,14 @@
 //! 小北智学 HTTP 调用（`/api/*`）
 //!
 //! - 每个响应头里的 `x-csrf-token` 都记下来（随会话持久化），POST 时放进 `X-CSRF-Token`
-//! - HTTP 401 或 `error_code 1003` = 会话失效：自动重新登录一次再重试
+//! - HTTP 401 或 `error_code 1003` = 会话失效：读操作自动重新登录一次再重试；写操作（加入 / 退出课程、
+//!   提问）从不重发，清掉会话后让用户重新登录再运行
 
 use crate::client::{self, BASE};
 use crate::login;
 use crate::parse::{self, Envelope};
 use anyhow::{anyhow, bail, Context, Result};
+use pkuinfo_common::replay::{is_write_method, write_not_resent};
 use pkuinfo_common::session::{Session, Store};
 use reqwest::Method;
 use reqwest_cookie_store::CookieStoreMutex;
@@ -45,6 +47,14 @@ impl Api {
         self.cookies = cookies;
         self.client = client::build(self.cookies.clone())?;
         Ok(())
+    }
+
+    /// 写操作遇到掉线：清掉会话，不重发
+    fn write_lost(&self) -> anyhow::Error {
+        if let Err(e) = self.store.clear() {
+            return e;
+        }
+        write_not_resent("小北智学", "zhixue login -p")
     }
 
     /// 记下新的 CSRF token 和 cookie
@@ -141,6 +151,9 @@ impl Api {
             let v = parse::parse_json(&text).ok();
             let envelope = v.as_ref().map(parse::check_envelope);
             if status.as_u16() == 401 || envelope == Some(Envelope::SessionGone) {
+                if is_write_method(&method) {
+                    return Err(self.write_lost());
+                }
                 self.relogin().await?;
                 continue;
             }
@@ -159,33 +172,30 @@ impl Api {
 
     /// `POST /api/chat`（SSE）：返回成功的流式响应
     pub async fn chat_stream(&mut self, body: &Value) -> Result<reqwest::Response> {
-        loop {
-            let csrf = self.ensure_csrf().await?;
-            let resp = self
-                .request(&Method::POST, "/api/chat", &[], Some(body), Some(&csrf))
-                .header("accept", "text/event-stream")
-                .timeout(Duration::from_secs(300))
-                .send()
-                .await
-                .context("请求小北智学 /api/chat 失败")?;
-            let status = resp.status();
-            self.remember(&resp)?;
-            if status.as_u16() == 401 {
-                self.relogin().await?;
-                continue;
-            }
-            if !status.is_success() {
-                let text = resp.text().await.unwrap_or_default();
-                let why = parse::parse_json(&text)
-                    .ok()
-                    .and_then(|v| match parse::check_envelope(&v) {
-                        Envelope::Error(m) => Some(m),
-                        _ => None,
-                    })
-                    .unwrap_or_else(|| text.chars().take(200).collect());
-                bail!("小北智学提问失败（HTTP {status}）：{why}");
-            }
-            return Ok(resp);
+        let csrf = self.ensure_csrf().await?;
+        let resp = self
+            .request(&Method::POST, "/api/chat", &[], Some(body), Some(&csrf))
+            .header("accept", "text/event-stream")
+            .timeout(Duration::from_secs(300))
+            .send()
+            .await
+            .context("请求小北智学 /api/chat 失败")?;
+        let status = resp.status();
+        self.remember(&resp)?;
+        if status.as_u16() == 401 {
+            return Err(self.write_lost());
         }
+        if !status.is_success() {
+            let text = resp.text().await.unwrap_or_default();
+            let why = parse::parse_json(&text)
+                .ok()
+                .and_then(|v| match parse::check_envelope(&v) {
+                    Envelope::Error(m) => Some(m),
+                    _ => None,
+                })
+                .unwrap_or_else(|| text.chars().take(200).collect());
+            bail!("小北智学提问失败（HTTP {status}）：{why}");
+        }
+        Ok(resp)
     }
 }

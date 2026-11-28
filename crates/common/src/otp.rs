@@ -120,21 +120,29 @@ pub fn get_current_otp(config_dir: &Path) -> Result<Option<String>> {
     }
 }
 
-/// 找到存有 OTP 配置的目录：先看 `config_dir` 自己，再看 `~/.config/info/` 下兄弟 crate 的目录
+/// 有 `otp bind` / `otp set` 的工具：只有它们的配置目录里的 `otp.json` 是用户绑定手机令牌时写下的
+pub const OTP_BINDERS: [&str; 5] = ["campuscard", "course", "cwfw", "elective", "treehole"];
+
+/// `dir/otp.json` 是普通文件（不是符号链接）且能解析成 [`OtpConfig`]
+fn has_bound_otp(dir: &Path) -> bool {
+    let path = dir.join(OTP_CONFIG_FILE);
+    std::fs::symlink_metadata(&path).is_ok_and(|m| m.file_type().is_file())
+        && matches!(load_otp_config(dir), Ok(Some(c)) if !c.secret.trim().is_empty())
+}
+
+/// 找到存有 OTP 配置的目录：先看 `config_dir` 自己，再按固定顺序看 `~/.config/info/` 下
+/// [`OTP_BINDERS`] 的目录（只读，从不复制到别的目录）。
 ///
-/// 手机令牌只需要在任意一个工具里绑定一次，其余工具（simso、hospital……）就能直接用。
+/// 手机令牌只需要在任意一个有绑定流程的工具里绑定一次，其余工具（simso、hospital……）就能直接用。
 pub fn locate_otp_dir(config_dir: &Path) -> Option<std::path::PathBuf> {
-    if config_dir.join(OTP_CONFIG_FILE).is_file() {
+    if has_bound_otp(config_dir) {
         return Some(config_dir.to_path_buf());
     }
-    let mut siblings: Vec<_> = std::fs::read_dir(config_dir.parent()?)
-        .ok()?
-        .filter_map(|e| e.ok())
-        .map(|e| e.path())
-        .filter(|p| p.join(OTP_CONFIG_FILE).is_file())
-        .collect();
-    siblings.sort();
-    siblings.into_iter().next()
+    let root = config_dir.parent()?;
+    OTP_BINDERS
+        .iter()
+        .map(|name| root.join(name))
+        .find(|dir| dir.as_path() != config_dir && has_bound_otp(dir))
 }
 
 /// 当前 TOTP 窗口还剩几秒
@@ -522,17 +530,49 @@ mod tests {
     }
 
     #[test]
-    fn locate_prefers_own_dir_then_siblings() {
+    fn locate_prefers_own_dir_then_binders_only() {
         let root = std::env::temp_dir().join(format!("pku-otp-test-{}", std::process::id()));
-        let a = root.join("a");
-        let b = root.join("b");
-        std::fs::create_dir_all(&a).unwrap();
-        std::fs::create_dir_all(&b).unwrap();
-        assert_eq!(locate_otp_dir(&a), None);
-        std::fs::write(b.join(OTP_CONFIG_FILE), "{}").unwrap();
-        assert_eq!(locate_otp_dir(&a), Some(b.clone()));
-        std::fs::write(a.join(OTP_CONFIG_FILE), "{}").unwrap();
-        assert_eq!(locate_otp_dir(&a), Some(a.clone()));
+        let own = root.join("simso");
+        let treehole = root.join("treehole");
+        let course = root.join("course");
+        let stray = root.join("aaa-not-a-binder");
+        for d in [&own, &treehole, &course, &stray] {
+            std::fs::create_dir_all(d).unwrap();
+        }
+        let good = r#"{"secret":"JBSWY3DPEHPK3PXP","user_id":"u","user_name":""}"#;
+        assert_eq!(locate_otp_dir(&own), None);
+
+        // 不是绑定流程写的目录、解析不了的文件都不算
+        std::fs::write(stray.join(OTP_CONFIG_FILE), good).unwrap();
+        std::fs::write(course.join(OTP_CONFIG_FILE), "{}").unwrap();
+        assert_eq!(locate_otp_dir(&own), None);
+
+        std::fs::write(treehole.join(OTP_CONFIG_FILE), good).unwrap();
+        assert_eq!(locate_otp_dir(&own), Some(treehole.clone()));
+        std::fs::write(course.join(OTP_CONFIG_FILE), good).unwrap();
+        assert_eq!(locate_otp_dir(&own), Some(course.clone()));
+
+        std::fs::write(own.join(OTP_CONFIG_FILE), good).unwrap();
+        assert_eq!(locate_otp_dir(&own), Some(own.clone()));
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn symlinked_otp_file_is_ignored() {
+        let root = std::env::temp_dir().join(format!("pku-otp-link-{}", std::process::id()));
+        let own = root.join("hospital");
+        let cwfw = root.join("cwfw");
+        std::fs::create_dir_all(&own).unwrap();
+        std::fs::create_dir_all(&cwfw).unwrap();
+        let elsewhere = root.join("planted.json");
+        std::fs::write(
+            &elsewhere,
+            r#"{"secret":"JBSWY3DPEHPK3PXP","user_id":"u","user_name":""}"#,
+        )
+        .unwrap();
+        std::os::unix::fs::symlink(&elsewhere, cwfw.join(OTP_CONFIG_FILE)).unwrap();
+        assert_eq!(locate_otp_dir(&own), None);
         std::fs::remove_dir_all(&root).unwrap();
     }
 }

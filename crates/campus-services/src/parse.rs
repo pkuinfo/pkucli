@@ -22,6 +22,29 @@ pub fn session_lost(status: u16, body: &str) -> bool {
             .any(|k| head.contains(k))
 }
 
+/// 提交报修单：唯一的写操作（列表和人员查询虽然是 POST，但只读）
+pub const REPAIR_SUBMIT: &str = "/bxsp2020/ctrl/sheet/submitPersonalApply.do";
+
+/// 掉线后不能自动重发的接口
+pub fn is_write(path: &str) -> bool {
+    path == REPAIR_SUBMIT
+}
+
+/// 提交报修单时的掉线：页面只看 `data.success === true`，所以重定向只有指向登录页时才算掉线，
+/// 别的应答照原样当作提交结果
+pub fn submit_lost(status: u16, body: &str, location: Option<&str>) -> bool {
+    if status == 401 {
+        return true;
+    }
+    if (300..400).contains(&status) {
+        let l = location.unwrap_or_default().to_lowercase();
+        return ["login", "oauth.jsp", "iaaa.pku.edu.cn"]
+            .iter()
+            .any(|k| l.contains(k));
+    }
+    session_lost(status, body)
+}
+
 /// `success == true` 返回整个 JSON，否则返回 `msg` / `message`
 pub fn check_success(body: &str, what: &str) -> Result<Value> {
     let v = parse_json(body)?;
@@ -307,6 +330,36 @@ mod tests {
         ));
         assert!(!session_lost(200, r#"{"success":true}"#));
         assert!(!session_lost(200, ""));
+    }
+
+    #[test]
+    fn only_submit_is_a_write() {
+        assert!(is_write(REPAIR_SUBMIT));
+        assert!(!is_write("/bxsp2020/ctrl/sheet/retrPrivateSheets.do"));
+        assert!(!is_write("/publicQuery/ctrl/common/personQuery/query.do"));
+    }
+
+    #[test]
+    fn submit_lost_only_for_login_redirects() {
+        assert!(submit_lost(401, "", None));
+        assert!(submit_lost(
+            302,
+            "",
+            Some("https://iaaa.pku.edu.cn/iaaa/oauth.jsp?appID=portal2017")
+        ));
+        assert!(submit_lost(302, "", Some("/bxsp2020/login.jsp")));
+        assert!(!submit_lost(302, "", Some("/bxsp2020/apply/error")));
+        assert!(!submit_lost(302, "", None));
+        assert!(submit_lost(
+            200,
+            "<html><a href=\"https://iaaa.pku.edu.cn\">登录</a></html>",
+            None
+        ));
+        assert!(!submit_lost(
+            200,
+            r#"{"success":false,"msg":"验证码已过期"}"#,
+            None
+        ));
     }
 
     #[test]

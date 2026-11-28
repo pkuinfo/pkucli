@@ -1,10 +1,12 @@
 //! 报修 / 人员查询的 HTTP 调用
 //!
-//! 会话失效（401、重定向、返回登录页）时用 keyring / 环境变量里的凭据自动重新登录一次再重试。
+//! 会话失效（401、重定向、返回登录页）时：读操作用 keyring / 环境变量里的凭据自动重新登录一次再重试；
+//! 提交报修单从不重发，清掉会话后让用户重新登录再运行。网络错误里的 URL（带 personId）不打印。
 
 use crate::parse;
 use crate::session::Service;
 use anyhow::{bail, Context, Result};
+use pkuinfo_common::replay::write_not_resent;
 use pkuinfo_common::session::Store;
 use reqwest::multipart::Form;
 use reqwest_cookie_store::CookieStoreMutex;
@@ -95,12 +97,27 @@ impl Api {
             let resp = req
                 .send()
                 .await
+                .map_err(|e| e.without_url())
                 .with_context(|| format!("请求{} {path} 失败", self.svc.label))?;
             let status = resp.status();
-            let text = resp.text().await.context("读取响应失败")?;
+            let location = resp
+                .headers()
+                .get("location")
+                .and_then(|v| v.to_str().ok())
+                .map(str::to_string);
+            let text = resp
+                .text()
+                .await
+                .map_err(|e| e.without_url())
+                .context("读取响应失败")?;
 
-            // 失效时服务端什么都没做，写操作也可以安全重试
-            if parse::session_lost(status.as_u16(), &text) {
+            if parse::is_write(path) {
+                if parse::submit_lost(status.as_u16(), &text, location.as_deref()) {
+                    self.store.clear()?;
+                    let cmd = format!("{} login -p", self.svc.name);
+                    return Err(write_not_resent(self.svc.label, &cmd));
+                }
+            } else if parse::session_lost(status.as_u16(), &text) {
                 if self.relogged {
                     bail!(
                         "{}拒绝了新会话，请重新运行 `{} login -p`",

@@ -37,6 +37,19 @@ pub fn session_lost(status: u16, body: &str) -> bool {
         && matches!(v.get("errorCode").and_then(Value::as_i64), Some(2 | 3 | 5))
 }
 
+/// 会改动东西（或会发短信）的接口，包括站点用 GET 发的几个：掉线后从不自动重发
+const WRITES: [&str; 4] = [
+    "/stuaffair/epiVisitorAppt/saveSqxx",
+    "/stuaffair/epiVisitorAppt/sendEcyzCode",
+    "/stuaffair/epiVisitorAppt/submitSqxx",
+    "/stuaffair/epiVisitorAppt/cancelSubmit",
+];
+
+/// `path` 不含 `/ssapi`、不含查询串
+pub fn is_write(method: &reqwest::Method, path: &str) -> bool {
+    pkuinfo_common::replay::is_write_method(method) || WRITES.contains(&path)
+}
+
 /// 业务应答：`success` 为真则返回整个 JSON，否则返回 `msg`
 pub fn envelope(body: &str) -> Result<Value> {
     let v = parse_json(body)?;
@@ -591,6 +604,38 @@ mod tests {
         assert!(!session_lost(200, r#"{"success":false,"errorCode":6}"#));
         assert!(!session_lost(200, r#"{"success":true}"#));
         assert!(!session_lost(200, "<html>"));
+        // 验证码错误 / 过期不是掉线
+        assert!(!session_lost(
+            200,
+            r#"{"success":false,"errorCode":6,"msg":"验证码已过期"}"#
+        ));
+        assert!(!session_lost(
+            200,
+            r#"{"success":false,"msg":"验证码错误"}"#
+        ));
+    }
+
+    #[test]
+    fn writes_are_never_replayed() {
+        use reqwest::Method;
+        for p in [
+            "/stuaffair/epiVisitorAppt/saveSqxx",
+            "/stuaffair/epiVisitorAppt/sendEcyzCode",
+            "/stuaffair/epiVisitorAppt/submitSqxx",
+            "/stuaffair/epiVisitorAppt/cancelSubmit",
+        ] {
+            assert!(is_write(&Method::GET, p), "{p}");
+        }
+        assert!(is_write(&Method::POST, "/stuaffair/epiVisitorAppt/getSqxx"));
+        for p in [
+            "/stuaffair/epiVisitorAppt/getSqzt",
+            "/stuaffair/epiVisitorAppt/getSqxx",
+            "/stuaffair/epiVisitorAppt/getSqxxHis",
+            "/stuaffair/epiApply/getJrsqxx",
+            "/ec/cet46/stuScore/getStuBasicAndScoreInfo",
+        ] {
+            assert!(!is_write(&Method::GET, p), "{p}");
+        }
     }
 
     #[test]

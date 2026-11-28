@@ -8,7 +8,6 @@ use colored::Colorize;
 use std::path::Path;
 
 const LIST: &str = "/bxsp2020/ctrl/sheet/retrPrivateSheets.do";
-const SUBMIT: &str = "/bxsp2020/ctrl/sheet/submitPersonalApply.do";
 const PROFILE_FILE: &str = "profile.json";
 
 /// 上次提交用的报修人姓名（接口需要姓名，CLI 没有别的地方能取到）
@@ -42,7 +41,11 @@ pub async fn cmd_list(status: &str, limit: usize, json: bool) -> Result<()> {
     let v = parse::check_success(&text, "报修系统")?;
     let (total, rows) = parse::parse_sheets(&v);
     if json {
-        let raw: Vec<_> = rows.iter().take(limit).map(|s| &s.raw).collect();
+        let raw: Vec<_> = rows
+            .iter()
+            .take(limit)
+            .map(|s| pkuinfo_common::replay::scrub_secrets(&s.raw))
+            .collect();
         println!("{}", serde_json::to_string_pretty(&raw)?);
         return Ok(());
     }
@@ -86,7 +89,7 @@ pub async fn cmd_submit(args: SubmitArgs<'_>) -> Result<()> {
     };
 
     println!("{}", "提交报修".bold().cyan());
-    println!("  报修人  {name}（{person}）");
+    println!("  报修人  {name}（学号取自登录会话）");
     println!("  手机    {}", form.cellphone);
     if !form.contactphone.is_empty() {
         println!("  备用    {}", form.contactphone);
@@ -106,7 +109,9 @@ pub async fn cmd_submit(args: SubmitArgs<'_>) -> Result<()> {
     }
 
     let fields = parse::multipart_fields(&form, &person, &name);
-    let text = api.post(SUBMIT, &[], Body::Multipart(&fields)).await?;
+    let text = api
+        .post(parse::REPAIR_SUBMIT, &[], Body::Multipart(&fields))
+        .await?;
     parse::check_success(&text, "报修系统")?;
     save_name(api.config_dir(), &name)?;
     println!(

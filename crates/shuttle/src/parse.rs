@@ -56,6 +56,14 @@ pub fn envelope(body: &str) -> Result<Value> {
     Ok(v.get("d").cloned().unwrap_or(Value::Null))
 }
 
+pub const LAUNCH: &str = "/site/reservation/launch";
+pub const CANCEL: &str = "/site/reservation/single-time-cancel";
+
+/// 预约和取消（以及任何非 GET）：掉线后从不自动重发
+pub fn is_write(method: &reqwest::Method, path: &str) -> bool {
+    pkuinfo_common::replay::is_write_method(method) || path == LAUNCH || path == CANCEL
+}
+
 /// e = 10042（请登录）/ 100421（已退出登录）、HTTP 401、跳到登录页 → 会话失效
 pub fn session_lost(status: u16, body: &str, location: Option<&str>) -> bool {
     if status == 401 {
@@ -341,6 +349,23 @@ mod tests {
         assert!(!session_lost(302, "", Some("/v2/reserve/hallView")));
         assert!(!session_lost(200, r#"{"e":0,"d":{}}"#, None));
         assert!(!session_lost(200, "<html>", None));
+        // 普通错误（验证码、名额）不是掉线
+        assert!(!session_lost(200, r#"{"e":1,"m":"验证码已过期"}"#, None));
+        assert!(!session_lost(302, "", Some("/site/reservation/captcha")));
+    }
+
+    #[test]
+    fn bookings_and_cancels_are_writes() {
+        use reqwest::Method;
+        assert!(is_write(&Method::POST, LAUNCH));
+        assert!(is_write(&Method::POST, CANCEL));
+        assert!(is_write(&Method::GET, LAUNCH));
+        assert!(is_write(&Method::GET, CANCEL));
+        assert!(!is_write(
+            &Method::GET,
+            "/site/reservation/resource-info-margin"
+        ));
+        assert!(!is_write(&Method::GET, "/site/reservation/my-list-time"));
     }
 
     #[test]

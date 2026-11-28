@@ -22,9 +22,7 @@ fn today_ymd() -> String {
 
 pub async fn cmd_departments() -> Result<()> {
     let mut api = Api::new()?;
-    let data = api
-        .dental("GetNeeds", false, |s| Ok(parse::q_needs(s)))
-        .await?;
+    let data = api.dental("GetNeeds", |s| Ok(parse::q_needs(s))).await?;
     let me = api.dental_session().await?;
     println!("{}", "i看牙 — 口腔科预约项目".bold().cyan());
     for p in parse::parse_needs(&data) {
@@ -71,7 +69,7 @@ pub async fn cmd_departments() -> Result<()> {
 pub async fn cmd_doctors(need: u64, all: bool) -> Result<()> {
     let mut api = Api::new()?;
     let data = api
-        .dental("GetDoctor", false, |s| Ok(parse::q_doctors(s, need)))
+        .dental("GetDoctor", |s| Ok(parse::q_doctors(s, need)))
         .await?;
     let doctors = parse::parse_doctors(&data);
     println!("{} {}", "医生".bold().cyan(), parse::need_name(need));
@@ -116,7 +114,7 @@ pub async fn cmd_doctors(need: u64, all: bool) -> Result<()> {
 pub async fn cmd_slots(need: u64, doctor: u64) -> Result<()> {
     let mut api = Api::new()?;
     let data = api
-        .dental("GetYyrq", false, |s| Ok(parse::q_slots(s, need, doctor)))
+        .dental("GetYyrq", |s| Ok(parse::q_slots(s, need, doctor)))
         .await?;
     let now = now_beijing();
     let slots = parse::parse_slots(&data, now.year(), now.month());
@@ -146,9 +144,7 @@ pub async fn cmd_slots(need: u64, doctor: u64) -> Result<()> {
 
 pub async fn cmd_mine() -> Result<()> {
     let mut api = Api::new()?;
-    let data = api
-        .dental("GetApptList", false, |s| Ok(parse::q_appts(s)))
-        .await?;
+    let data = api.dental("GetApptList", |s| Ok(parse::q_appts(s))).await?;
     let list = parse::parse_appointments(&data);
     println!("{}", "我的牙科预约".bold().cyan());
     if list.is_empty() {
@@ -184,7 +180,7 @@ pub async fn cmd_book(
     let mut api = Api::new()?;
     // 和页面打开预约框时一样，先重读这位医生的空闲时段
     let data = api
-        .dental("GetYyrq", false, |s| Ok(parse::q_slots(s, need, doctor)))
+        .dental("GetYyrq", |s| Ok(parse::q_slots(s, need, doctor)))
         .await?;
     let now = now_beijing();
     let slots = parse::parse_slots(&data, now.year(), now.month());
@@ -192,7 +188,7 @@ pub async fn cmd_book(
         bail!("这个时段已经没有号了，请用 `hospital slots` 重新看看");
     };
     let docs = api
-        .dental("GetDoctor", false, |s| Ok(parse::q_doctors(s, need)))
+        .dental("GetDoctor", |s| Ok(parse::q_doctors(s, need)))
         .await?;
     let doc_name = parse::parse_doctors(&docs)
         .into_iter()
@@ -223,7 +219,7 @@ pub async fn cmd_book(
         );
         return Ok(());
     }
-    api.dental("Upload", true, |s| parse::q_book(s, need, slot, child))
+    api.dental("Upload", |s| parse::q_book(s, need, slot, child))
         .await?;
     println!(
         "{} 已预约。费用在医院支付；用 `hospital mine` 查看",
@@ -235,9 +231,7 @@ pub async fn cmd_book(
 pub async fn cmd_cancel(yyxh: u64, yes: bool) -> Result<()> {
     let mut api = Api::new()?;
     // 只取消自己预约记录里、页面还给取消按钮的预约
-    let data = api
-        .dental("GetApptList", false, |s| Ok(parse::q_appts(s)))
-        .await?;
+    let data = api.dental("GetApptList", |s| Ok(parse::q_appts(s))).await?;
     let list = parse::parse_appointments(&data);
     let Some(row) = list.iter().find(|a| a.yyxh == yyxh) else {
         bail!("预约记录里没有这个预约（预约序号 {yyxh}）");
@@ -259,7 +253,7 @@ pub async fn cmd_cancel(yyxh: u64, yes: bool) -> Result<()> {
         );
         return Ok(());
     }
-    api.dental("UpdateAppt", true, |s| Ok(parse::q_cancel(s, yyxh)))
+    api.dental("UpdateAppt", |s| Ok(parse::q_cancel(s, yyxh)))
         .await?;
     println!("{} 已取消", "[done]".green().bold());
     Ok(())

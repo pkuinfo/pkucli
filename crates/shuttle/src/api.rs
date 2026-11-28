@@ -1,11 +1,13 @@
 //! 班车预约 HTTP 调用（wproc.pku.edu.cn）
 //!
-//! 会话失效（e = 10042 / 100421、HTTP 401、跳登录页）时用 keyring / 环境变量里的凭据自动重新登录一次再重试。
+//! 会话失效（e = 10042 / 100421、HTTP 401、跳登录页）时：读操作用 keyring / 环境变量里的凭据自动重新
+//! 登录一次再重试；预约和取消从不重发，清掉会话后让用户重新登录再运行。
 
 use crate::client::{self, WPROC};
 use crate::login;
 use crate::parse;
 use anyhow::{bail, Context, Result};
+use pkuinfo_common::replay::write_not_resent;
 use pkuinfo_common::session::Store;
 use reqwest::Method;
 use reqwest_cookie_store::CookieStoreMutex;
@@ -71,8 +73,11 @@ impl Api {
                 .map(str::to_string);
             let text = resp.text().await.context("读取班车预约响应失败")?;
 
-            // 失效时服务端什么都没做，写操作也可以安全重试
             if parse::session_lost(status.as_u16(), &text, location.as_deref()) {
+                if parse::is_write(&method, path) {
+                    self.store.clear()?;
+                    return Err(write_not_resent("班车预约", "shuttle login -p"));
+                }
                 if self.relogged {
                     bail!("班车预约拒绝了新会话，请重新运行 `shuttle login -p`（需要校园网）");
                 }

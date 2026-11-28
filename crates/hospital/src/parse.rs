@@ -75,6 +75,11 @@ pub fn parse_validate(body: &str) -> Result<DentalSession> {
     })
 }
 
+/// 预约（Upload）和取消（UpdateAppt）：掉线后从不自动重发
+pub fn is_dental_write(op: &str) -> bool {
+    matches!(op, "Upload" | "UpdateAppt")
+}
+
 /// 掉线：HTTP 401、页面都会先检查的 `message` 应答（ASP.NET 自己的错误叫 `Message`），
 /// 或错误头里在说登录 / 会话
 pub fn dental_lost(status: u16, body: &str) -> bool {
@@ -95,6 +100,13 @@ pub fn dental_lost(status: u16, body: &str) -> bool {
         return false;
     }
     let why = text(v.pointer("/Head/ErrorStr")).to_lowercase();
+    // 「验证码已过期 / 失效」之类说的是码，不是登录
+    if ["验证码", "校验码", "动态码", "短信", "令牌码"]
+        .iter()
+        .any(|k| why.contains(k))
+    {
+        return false;
+    }
     ["登录", "过期", "失效", "会话", "session", "token", "授权"]
         .iter()
         .any(|k| why.contains(k))
@@ -776,6 +788,23 @@ mod tests {
         ));
         assert!(!dental_lost(200, r#"{"Head":{"ErrorNo":"0"},"Data":{}}"#));
         assert!(!dental_lost(200, "not json"));
+        assert!(!dental_lost(
+            200,
+            r#"{"Head":{"ErrorNo":"3","ErrorStr":"验证码已过期"}}"#
+        ));
+        assert!(!dental_lost(
+            200,
+            r#"{"Head":{"ErrorNo":"3","ErrorStr":"短信校验码失效，请重新获取"}}"#
+        ));
+    }
+
+    #[test]
+    fn dental_writes() {
+        assert!(is_dental_write("Upload"));
+        assert!(is_dental_write("UpdateAppt"));
+        for op in ["GetNeeds", "GetDoctor", "GetYyrq", "GetApptList"] {
+            assert!(!is_dental_write(op), "{op}");
+        }
     }
 
     #[test]

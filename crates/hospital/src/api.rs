@@ -9,6 +9,7 @@ use crate::login;
 use crate::parse::{self, DentalSession, Query};
 use anyhow::{bail, Result};
 use colored::Colorize;
+use pkuinfo_common::replay::write_not_resent;
 use pkuinfo_common::{credential, otp, session::Store};
 use reqwest::Method;
 use reqwest_cookie_store::CookieStoreMutex;
@@ -57,7 +58,7 @@ impl Api {
     }
 
     /// 一次 i看牙调用，返回 `Data`。`build` 按当前会话生成查询参数
-    pub async fn dental<F>(&mut self, op: &str, write: bool, build: F) -> Result<Value>
+    pub async fn dental<F>(&mut self, op: &str, build: F) -> Result<Value>
     where
         F: Fn(&DentalSession) -> Result<Query>,
     {
@@ -76,10 +77,10 @@ impl Api {
             let body = resp.text().await.unwrap_or_default();
             if parse::dental_lost(status.as_u16(), &body) {
                 self.dental = None;
-                if write {
-                    bail!(
-                        "i看牙会话已失效，这次操作没有发出。请重新运行 `hospital login -p` 后再试"
-                    );
+                if parse::is_dental_write(op) {
+                    self.store.clear()?;
+                    self.reports_ready = false;
+                    return Err(write_not_resent("i看牙", "hospital login -p"));
                 }
                 if retried {
                     bail!("i看牙拒绝了新会话，请重新运行 `hospital login -p`");

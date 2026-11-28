@@ -248,6 +248,9 @@ pub async fn follow_hops(
     max_hops: usize,
 ) -> Result<Hop> {
     let mut url = upgrade_http(start, hosts);
+    if !host_allowed(&url, hosts) {
+        bail!("跳转地址 {} 不在允许的主机里，已拒绝访问", host_of(&url));
+    }
     for _ in 0..=max_hops {
         let resp = client
             .get(&url)
@@ -267,11 +270,7 @@ pub async fn follow_hops(
                     .and_then(|base| base.join(loc))
                     .map(|u| upgrade_http(u.as_str(), hosts))
                     .context("重定向地址无效")?;
-                let allowed = url::Url::parse(&next)
-                    .ok()
-                    .and_then(|u| u.host_str().map(|h| hosts.contains(&h)))
-                    .unwrap_or(false);
-                if allowed {
+                if host_allowed(&next, hosts) {
                     url = next;
                     continue;
                 }
@@ -285,6 +284,16 @@ pub async fn follow_hops(
         });
     }
     bail!("重定向次数过多")
+}
+
+/// `url` 是 http(s)、不带用户信息，且主机在 `hosts` 里
+fn host_allowed(url: &str, hosts: &[&str]) -> bool {
+    url::Url::parse(url).is_ok_and(|u| {
+        matches!(u.scheme(), "http" | "https")
+            && u.username().is_empty()
+            && u.password().is_none()
+            && u.host_str().is_some_and(|h| hosts.contains(&h))
+    })
 }
 
 fn host_of(url: &str) -> String {
@@ -312,6 +321,23 @@ mod tests {
         assert!(handoff_token("https://portal.pku.edu.cn/portal2017/login.jsp").is_none());
         assert!(handoff_token("https://x/?token=").is_none());
         assert!(handoff_token("not a url").is_none());
+    }
+
+    #[test]
+    fn hop_hosts_must_be_listed() {
+        let hosts = ["wxsp.pku.edu.cn"];
+        assert!(host_allowed("https://wxsp.pku.edu.cn/bxsp2020/", &hosts));
+        assert!(host_allowed("http://wxsp.pku.edu.cn/x", &hosts));
+        for bad in [
+            "https://evil.com/",
+            "https://wxsp.pku.edu.cn@evil.com/",
+            "https://user:pw@wxsp.pku.edu.cn/",
+            "https://wxsp.pku.edu.cn.evil.com/",
+            "ftp://wxsp.pku.edu.cn/",
+            "/relative",
+        ] {
+            assert!(!host_allowed(bad, &hosts), "{bad}");
+        }
     }
 
     #[test]

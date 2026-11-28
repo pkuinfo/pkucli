@@ -1,12 +1,14 @@
 //! simso HTTP 调用（`/ssapi/<path>?sid=&_sk=`）
 //!
-//! 会话失效（errorCode 2/3/5 或 HTTP 401）时用 keyring / 环境变量里的凭据自动重新登录一次再重试。
-//! sid 和学号只在内存里拼进查询参数，不会打印。
+//! 会话失效（errorCode 2/3/5 或 HTTP 401）时：读操作用 keyring / 环境变量里的凭据自动重新登录一次
+//! 再重试；写操作（保存 / 发验证码 / 提交 / 取消）从不重发，清掉会话后让用户重新登录再运行。
+//! sid 和学号只在内存里拼进查询参数，不会打印（网络错误里的 URL 也去掉）。
 
 use crate::client::{self, BASE};
 use crate::login;
 use crate::parse;
 use anyhow::{bail, Context, Result};
+use pkuinfo_common::replay::write_not_resent;
 use pkuinfo_common::session::Store;
 use reqwest::Method;
 use reqwest_cookie_store::CookieStoreMutex;
@@ -70,12 +72,20 @@ impl Api {
             let resp = req
                 .send()
                 .await
+                .map_err(|e| e.without_url())
                 .with_context(|| format!("请求学生信息服务 {path} 失败"))?;
             let status = resp.status();
-            let text = resp.text().await.context("读取学生信息服务响应失败")?;
+            let text = resp
+                .text()
+                .await
+                .map_err(|e| e.without_url())
+                .context("读取学生信息服务响应失败")?;
 
-            // 失效时服务端什么都没做，写操作也可以安全重试
             if parse::session_lost(status.as_u16(), &text) {
+                if parse::is_write(&method, path) {
+                    self.store.clear()?;
+                    return Err(write_not_resent("学生信息服务", "simso login -p"));
+                }
                 if self.relogged {
                     bail!("学生信息服务拒绝了新会话，请重新运行 `simso login -p`");
                 }

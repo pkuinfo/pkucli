@@ -81,8 +81,13 @@ common (pkuinfo-common, lib)    Shared: IAAA auth, OTP, session/cookie persisten
     │                      Also `app_redirect_with` / `login_and_redirect` (extra hand-off params such as
     │                      simso's `p1=<portletId>`), `upgrade_http` and `follow_hops` (manual redirects that
     │                      stay on a host list, http→https for those hosts).
-    │   (otp.rs also has `fresh_otp`: finds a bound 手机令牌 in this or any sibling crate's config dir and
-    │    waits out a 30 s window rollover; used for the second factor of simso / hospital.)
+    │   (otp.rs also has `fresh_otp`: reads (never copies) a bound 手机令牌 `otp.json` from this crate's dir or
+    │    one of the binder crates' dirs (`OTP_BINDERS`: campuscard/course/cwfw/elective/treehole; regular
+    │    file, parseable) and waits out a 30 s window rollover; used for the second factor of simso / hospital.)
+    ├── replay.rs          Session-loss rules shared by the CLIs: reads may re-login once and retry, writes
+    │                      (`is_write_method` + per-crate path lists) are NEVER resent — clear the session and
+    │                      fail with `write_not_resent`. `scrub_secrets` strips token/sid/personId/… keys from
+    │                      raw `--json` output.
     └── tls.rs             Embedded GlobalSign AlphaSSL CA 2025 intermediate cert — fixes broken
                            chain on course.pku.edu.cn (server omits correct intermediate); call
                            `tls::apply_extra_roots(builder)` in every crate's client.rs

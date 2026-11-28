@@ -50,7 +50,8 @@ pub fn campus_error(e: reqwest::Error, what: &str) -> anyhow::Error {
     if e.is_connect() || e.is_timeout() {
         anyhow!(CAMPUS_ONLY)
     } else {
-        anyhow::Error::new(e).context(format!("请求{what}失败"))
+        // 不带 URL：i看牙的查询参数里有 sessionKey
+        anyhow::Error::new(e.without_url()).context(format!("请求{what}失败"))
     }
 }
 

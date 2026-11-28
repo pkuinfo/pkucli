@@ -61,6 +61,7 @@ pub async fn login(method: &LoginMethod) -> Result<(Arc<CookieStoreMutex>, Strin
         ])
         .send()
         .await
+        .map_err(|e| e.without_url())
         .context("学生信息服务登录请求失败")?;
     let status = resp.status();
     let text = resp.text().await.context("读取登录应答失败")?;

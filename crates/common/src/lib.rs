@@ -4,5 +4,6 @@ pub mod iaaa;
 pub mod otp;
 pub mod portal;
 pub mod qr;
+pub mod replay;
 pub mod session;
 pub mod tls;
