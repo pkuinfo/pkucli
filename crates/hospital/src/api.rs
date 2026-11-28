@@ -23,6 +23,54 @@ pub struct Api {
     http: Http,
     dental: Option<DentalSession>,
     reports_ready: bool,
+    /// 用户用 `--sms` 同意发一次短信
+    sms_flag: bool,
+    /// 本次运行里已经发过短信，或已用掉一个短信码；之后不再自动发
+    sms_spent: bool,
+}
+
+/// 短信二次验证要不要发、怎么发（纯函数，便于测试）
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+pub enum SmsDecision {
+    /// 用户已用 `--sms` 明确同意，且本次运行还没发过：直接发
+    Send,
+    /// 交互终端：先问用户，同意才发
+    Ask,
+    /// 非交互：不发，报错让用户加 `--sms` 重跑
+    Refuse,
+}
+
+/// `sms_flag`：命令行 `--sms`；`interactive`：stdin 是终端；`already_spent`：本次运行已发过短信 / 用过短信码
+/// （会话掉线后重新验证）。已经发过的情况下 `--sms` 不再算数，必须重新问用户。
+pub fn sms_decision(sms_flag: bool, interactive: bool, already_spent: bool) -> SmsDecision {
+    if sms_flag && !already_spent {
+        SmsDecision::Send
+    } else if interactive {
+        SmsDecision::Ask
+    } else {
+        SmsDecision::Refuse
+    }
+}
+
+/// 用户对「是否发送短信」的回答；只有明确的 y / yes / 是 才算同意，空回车是否
+pub fn parse_yes(answer: &str) -> bool {
+    matches!(
+        answer.trim().to_ascii_lowercase().as_str(),
+        "y" | "yes" | "是" | "好"
+    )
+}
+
+/// 非交互且没有 `--sms` 时的报错
+fn sms_refused_message(already_spent: bool) -> String {
+    if already_spent {
+        "报告会话已失效，需要重新验证；为避免重复打扰，不会自动再发短信。\
+         请重新运行并加 --sms 发送短信验证码，收到后再加 --code <验证码> 运行"
+            .to_string()
+    } else {
+        "需要短信验证码，但不会自动发送短信。请在原命令后加 --sms 发送一条短信验证码到你的手机，\
+         收到后再加 --code <验证码> 重新运行（不加 --sms，只带 --code，则不会发送短信）"
+            .to_string()
+    }
 }
 
 impl Api {
@@ -40,7 +88,15 @@ impl Api {
             http,
             dental,
             reports_ready,
+            sms_flag: false,
+            sms_spent: false,
         })
+    }
+
+    /// 用户是否用 `--sms` 同意发送一次短信验证码（默认不发）
+    pub fn with_sms(mut self, sms: bool) -> Self {
+        self.sms_flag = sms;
+        self
     }
 
     // ─── i看牙 ────────────────────────────────────────────
@@ -177,9 +233,29 @@ impl Api {
             )
             .await?;
         } else {
-            let code = match code {
-                Some(c) => c.to_string(),
+            // 已经用掉过的码不再复用；用户给的码、环境变量里的码都不会触发发送
+            let given = if self.sms_spent {
+                None
+            } else {
+                code.map(str::to_string).or_else(env_code)
+            };
+            let code = match given {
+                Some(c) => c,
                 None => {
+                    let interactive = std::io::stdin().is_terminal();
+                    match sms_decision(self.sms_flag, interactive, self.sms_spent) {
+                        SmsDecision::Send => {}
+                        SmsDecision::Ask => {
+                            if !confirm_send_sms()? {
+                                bail!(
+                                    "已取消，没有发送短信。拿到验证码后加 --code <验证码> 重新运行"
+                                );
+                            }
+                        }
+                        SmsDecision::Refuse => bail!("{}", sms_refused_message(self.sms_spent)),
+                    }
+                    // 先记下「已发」：发出后即使后面失败，同一次运行里也不会再自动发
+                    self.sms_spent = true;
                     self.account_post("sendSMSCode.do", &[], "发送短信验证码")
                         .await?;
                     let to = gate.mobile_mask.as_deref().unwrap_or("绑定的手机");
@@ -187,6 +263,7 @@ impl Api {
                     ask_code("短信验证码", true)?
                 }
             };
+            self.sms_spent = true;
             self.account_post("validSMSCode.do", &[("smsCode", code.trim())], "短信验证")
                 .await?;
         }
@@ -271,6 +348,23 @@ impl Api {
     }
 }
 
+fn env_code() -> Option<String> {
+    std::env::var("PKU_SMS_CODE")
+        .ok()
+        .map(|v| v.trim().to_string())
+        .filter(|v| !v.is_empty())
+}
+
+/// 交互终端里问用户是否发送短信，默认不发
+fn confirm_send_sms() -> Result<bool> {
+    use std::io::Write;
+    print!("需要短信验证码，是否发送到你的手机？[y/N] ");
+    std::io::stdout().flush()?;
+    let mut line = String::new();
+    std::io::stdin().read_line(&mut line)?;
+    Ok(parse_yes(&line))
+}
+
 /// 向用户要验证码：交互终端或 `PKU_SMS_CODE` 时直接问；否则报错并说明怎么继续（给 Agent 用）
 fn ask_code(label: &str, sms_sent: bool) -> Result<String> {
     let has_env = std::env::var("PKU_SMS_CODE").is_ok_and(|v| !v.trim().is_empty());
@@ -285,4 +379,42 @@ fn ask_code(label: &str, sms_sent: bool) -> Result<String> {
             ""
         }
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sms_never_sent_without_consent() {
+        assert_eq!(sms_decision(false, false, false), SmsDecision::Refuse);
+        assert_eq!(sms_decision(false, true, false), SmsDecision::Ask);
+        assert_eq!(sms_decision(true, false, false), SmsDecision::Send);
+        assert_eq!(sms_decision(true, true, false), SmsDecision::Send);
+    }
+
+    #[test]
+    fn session_drop_after_sms_never_resends_silently() {
+        assert_eq!(sms_decision(true, false, true), SmsDecision::Refuse);
+        assert_eq!(sms_decision(true, true, true), SmsDecision::Ask);
+        assert_eq!(sms_decision(false, false, true), SmsDecision::Refuse);
+        assert_eq!(sms_decision(false, true, true), SmsDecision::Ask);
+    }
+
+    #[test]
+    fn only_explicit_yes_consents() {
+        for y in ["y", "Y", "yes", " YES \n", "是"] {
+            assert!(parse_yes(y), "{y:?}");
+        }
+        for n in ["", "\n", "n", "no", "ok", "yy"] {
+            assert!(!parse_yes(n), "{n:?}");
+        }
+    }
+
+    #[test]
+    fn refusal_message_points_to_sms_flag() {
+        assert!(sms_refused_message(false).contains("--sms"));
+        assert!(sms_refused_message(false).contains("--code"));
+        assert!(sms_refused_message(true).contains("--sms"));
+    }
 }

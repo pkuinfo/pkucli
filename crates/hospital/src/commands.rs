@@ -326,8 +326,9 @@ pub async fn cmd_reports(
     from: Option<&str>,
     to: Option<&str>,
     code: Option<&str>,
+    sms: bool,
 ) -> Result<()> {
-    let mut api = Api::new()?;
+    let mut api = Api::new()?.with_sms(sms);
     let (reports, label) = list_reports(&mut api, kind, year, from, to, code).await?;
     println!("{} {label}", format!("{}报告", kind.name()).bold().cyan());
     if reports.is_empty() {
@@ -354,6 +355,7 @@ pub struct ReportArgs<'a> {
     pub out: &'a Path,
     pub force: bool,
     pub code: Option<&'a str>,
+    pub sms: bool,
 }
 
 pub async fn cmd_report(args: ReportArgs<'_>) -> Result<()> {
@@ -367,7 +369,7 @@ pub async fn cmd_report(args: ReportArgs<'_>) -> Result<()> {
             args.out.display()
         );
     }
-    let mut api = Api::new()?;
+    let mut api = Api::new()?.with_sms(args.sms);
 
     // 和页面一样先列出当天的报告，再用 key 下载：key 不用用户知道
     let (reports, query_year) = match args.kind {

@@ -3,7 +3,7 @@
 //! **只能在校园网内使用，且是明文 HTTP**：所有请求只发往 `http://222.29.72.252`（80）和
 //! `http://222.29.72.252:8080`（见 `client::guard` 白名单）。协议见 `docs/portal-services-api.md` §4。
 //! book / cancel 默认只预览，加 `--yes` 才真的预约 / 取消。报告需要二次验证：绑定了手机令牌就自动填入，
-//! 否则向用户要短信验证码（也可用 `--code` 传入）。
+//! 否则要短信验证码：绝不自动发短信，交互终端先问「是否发送」，非交互需 `--sms` 才发（收到后用 `--code` 传入）。
 
 mod api;
 mod client;
@@ -134,6 +134,9 @@ pub enum Commands {
         /// 二次验证码（手机令牌或短信），省略则自动 / 交互获取
         #[arg(long)]
         code: Option<String>,
+        /// 同意发送一条短信验证码（没绑手机令牌时；不加则绝不自动发短信）
+        #[arg(long)]
+        sms: bool,
     },
     /// 下载一份报告的 PDF 到你指定的文件（不打印内容）
     Report {
@@ -158,6 +161,9 @@ pub enum Commands {
         /// 二次验证码（手机令牌或短信），省略则自动 / 交互获取
         #[arg(long)]
         code: Option<String>,
+        /// 同意发送一条短信验证码（没绑手机令牌时；不加则绝不自动发短信）
+        #[arg(long)]
+        sms: bool,
     },
 }
 
@@ -211,6 +217,7 @@ pub async fn dispatch(command: Commands) -> Result<()> {
             from,
             to,
             code,
+            sms,
         } => {
             commands::cmd_reports(
                 kind.kind(),
@@ -218,6 +225,7 @@ pub async fn dispatch(command: Commands) -> Result<()> {
                 from.as_deref(),
                 to.as_deref(),
                 code.as_deref(),
+                sms,
             )
             .await
         }
@@ -229,6 +237,7 @@ pub async fn dispatch(command: Commands) -> Result<()> {
             out,
             force,
             code,
+            sms,
         } => {
             commands::cmd_report(commands::ReportArgs {
                 kind: kind.kind(),
@@ -238,6 +247,7 @@ pub async fn dispatch(command: Commands) -> Result<()> {
                 out: &out,
                 force,
                 code: code.as_deref(),
+                sms,
             })
             .await
         }

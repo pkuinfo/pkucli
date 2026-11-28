@@ -42,8 +42,8 @@ Client for the campus hospital's two systems on `222.29.72.252`: i看牙 (dental
 | `mine` | 我的牙科预约（预约序号、状态、能否取消） |
 | `book --need N --doctor D --slot S [--child 1-3] [--yes]` | 预约（重读时段后预览；儿童口腔要 `--child`） |
 | `cancel <预约序号> [--yes]` | 取消（只取消自己记录里还能取消的，默认预览） |
-| `reports [--kind health\|lab\|exam] [--year Y] [--from D] [--to D] [--code N]` | 报告列表（体检默认最新一年，检验/检查默认近半年） |
-| `report --kind K --date YYYYMMDD [--n 1] [--year Y] --out FILE [--force] [--code N]` | 下载 PDF 到 FILE |
+| `reports [--kind health\|lab\|exam] [--year Y] [--from D] [--to D] [--code N] [--sms]` | 报告列表（体检默认最新一年，检验/检查默认近半年） |
+| `report --kind K --date YYYYMMDD [--n 1] [--year Y] --out FILE [--force] [--code N] [--sms]` | 下载 PDF 到 FILE |
 
 ## Typical Agent Flows
 
@@ -57,7 +57,7 @@ hospital reports --kind lab               # 第一次会要二次验证
 hospital report --kind lab --date 20261101 --out ~/lab-20261101.pdf
 ```
 
-Non-interactive: if a code is needed and stdin is not a terminal, the command stops and says to re-run with `--code <验证码>` (for SMS the text has already been sent, and the re-run does not send another).
+SMS is never sent automatically. A bound 手机令牌 is filled in silently (sends nothing). Otherwise, in a terminal the CLI asks "是否发送到你的手机？[y/N]" first; non-interactive it stops and tells you to ask the user, then re-run with `--sms` (sends one text) and, once the user reads out the code, with `--code <验证码>` (sends nothing). If the session drops after a code was used, ask the user again; never add `--sms` on your own.
 
 ## Development Notes
 
