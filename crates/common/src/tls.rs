@@ -14,15 +14,12 @@ use anyhow::{Context, Result};
 use reqwest::Certificate;
 
 /// PKU 子域当前在用的 GlobalSign 中间证书（2027-05-21 到期）
-const ALPHASSL_CA_2025_PEM: &[u8] =
-    include_bytes!("../certs/globalsign_alphassl_ca_2025.pem");
+const ALPHASSL_CA_2025_PEM: &[u8] = include_bytes!("../certs/globalsign_alphassl_ca_2025.pem");
 
 /// 返回所有 PKU 服务可能用到的额外信任根
 pub fn extra_root_certs() -> Result<Vec<Certificate>> {
-    Ok(vec![
-        Certificate::from_pem(ALPHASSL_CA_2025_PEM)
-            .context("解析内嵌 AlphaSSL CA 2025 PEM 失败")?,
-    ])
+    Ok(vec![Certificate::from_pem(ALPHASSL_CA_2025_PEM)
+        .context("解析内嵌 AlphaSSL CA 2025 PEM 失败")?])
 }
 
 /// 给 reqwest ClientBuilder 注入所有额外信任根

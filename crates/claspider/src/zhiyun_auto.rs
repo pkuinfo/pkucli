@@ -129,8 +129,9 @@ pub async fn acquire_token(force_refresh: bool) -> Result<String> {
             break;
         }
     }
-    let (cid, per_video_jwt) = play_token
-        .ok_or_else(|| anyhow!("当前账号下无任何录播，无法触发智云 SSO；请先在教学网选一门有录播的课"))?;
+    let (cid, per_video_jwt) = play_token.ok_or_else(|| {
+        anyhow!("当前账号下无任何录播，无法触发智云 SSO；请先在教学网选一门有录播的课")
+    })?;
     eprintln!("  录播入口：课程 {cid}");
 
     // 3) 取 playVideo 页面，提取嵌入的 yjapise casapi URL
@@ -159,7 +160,9 @@ pub async fn acquire_token(force_refresh: bool) -> Result<String> {
 
     // 5) 从 cookie jar 取 _token，解码后挖出嵌套 JWT
     let raw = {
-        let guard = cookies.lock().map_err(|e| anyhow!("锁 cookie store 失败: {e}"))?;
+        let guard = cookies
+            .lock()
+            .map_err(|e| anyhow!("锁 cookie store 失败: {e}"))?;
         let v = guard
             .iter_any()
             .find(|c| c.name() == "_token")
@@ -186,9 +189,7 @@ fn build_client(cookies: Arc<CookieStoreMutex>) -> Result<reqwest::Client> {
     );
     headers.insert(
         "accept",
-        HeaderValue::from_static(
-            "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        ),
+        HeaderValue::from_static("text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"),
     );
     let builder = reqwest::Client::builder()
         .cookie_provider(cookies)
