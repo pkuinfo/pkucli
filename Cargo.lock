@@ -2393,6 +2393,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "pku-campus-services"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "clap",
+ "colored",
+ "cookie_store 0.21.1",
+ "pkuinfo-common",
+ "reqwest",
+ "reqwest_cookie_store",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "pku-campuscard"
 version = "0.1.4"
 dependencies = [

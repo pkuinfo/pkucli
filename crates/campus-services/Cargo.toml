@@ -1,0 +1,35 @@
+[package]
+name = "pku-campus-services"
+description = "校园服务 CLI：我要报修（repair）和人员查询（people）"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["pku", "repair", "directory", "cli"]
+categories = ["command-line-utilities"]
+
+[[bin]]
+name = "repair"
+path = "src/bin/repair.rs"
+
+[[bin]]
+name = "people"
+path = "src/bin/people.rs"
+
+[lib]
+name = "pku_campus_services"
+path = "src/lib.rs"
+
+[dependencies]
+pkuinfo-common.workspace = true
+clap.workspace = true
+tokio.workspace = true
+reqwest = { workspace = true, features = ["multipart"] }
+reqwest_cookie_store.workspace = true
+cookie_store.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+colored.workspace = true
+chrono.workspace = true

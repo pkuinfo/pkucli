@@ -21,6 +21,7 @@ members = [
     "crates/venues",
     "crates/simso",
     "crates/shuttle",
+    "crates/campus-services",
 ]
 resolver = "2"
 
