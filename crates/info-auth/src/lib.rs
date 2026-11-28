@@ -178,6 +178,15 @@ fn cmd_check() -> Result<()> {
         ("course", "教学网"),
         ("campuscard", "校园卡"),
         ("elective", "选课网"),
+        ("bdkj", "北大空间"),
+        ("cwfw", "财务门户"),
+        ("cwpay", "收费平台"),
+        ("disk", "北大网盘"),
+        ("fanxb", "饭小北"),
+        ("mail", "学生邮箱"),
+        ("venues", "智慧场馆"),
+        ("xiaobei", "小北"),
+        ("zhixue", "小北智学"),
     ];
 
     for (name, label) in services {

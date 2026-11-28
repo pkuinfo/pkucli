@@ -57,6 +57,8 @@ Example output of `info-auth check`:
   ● 教学网  — 会话已过期，需重新登录
   ○ 校园卡  — 未登录
   ● 选课网  — 会话有效
+  ○ 北大空间 — 未登录
+  ... (also: 财务门户, 收费平台, 北大网盘, 饭小北, 学生邮箱, 智慧场馆, 小北, 小北智学)
 ```
 
 ### Clear Credentials
