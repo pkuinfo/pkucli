@@ -1,0 +1,3 @@
+{"getCheckCodePass.do":{"success":true,"checkCodePass":false,"mobileMask":"136****<xxxx>","otpBind":true},
+ "isUserLogged.do":{"success":true,"userId":"<student id>","userName":"<name>","accessFromApp":"否"},
+ "health/listAllDirs.do":{"success":true,"size":9,"rows":[{"name":"2026"},{"name":"2025"},{"name":"…"},{"name":"2018"}]}}

@@ -2618,6 +2618,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "pku-hospital"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "clap",
+ "colored",
+ "cookie_store 0.21.1",
+ "pkuinfo-common",
+ "reqwest",
+ "reqwest_cookie_store",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "pku-mail"
 version = "0.1.0"
 dependencies = [

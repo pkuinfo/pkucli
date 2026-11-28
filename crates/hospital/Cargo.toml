@@ -1,0 +1,32 @@
+[package]
+name = "pku-hospital"
+description = "校医院（222.29.72.252）CLI：i看牙预约、体检检验检查报告（仅校园网）"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["pku", "hospital", "dental", "cli"]
+categories = ["command-line-utilities"]
+
+[[bin]]
+name = "hospital"
+path = "src/main.rs"
+
+[lib]
+name = "pku_hospital"
+path = "src/lib.rs"
+
+[dependencies]
+pkuinfo-common.workspace = true
+clap.workspace = true
+tokio.workspace = true
+reqwest.workspace = true
+reqwest_cookie_store.workspace = true
+cookie_store.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+colored.workspace = true
+chrono.workspace = true
+
