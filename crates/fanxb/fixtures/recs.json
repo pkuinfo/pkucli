@@ -1,0 +1,175 @@
+{
+ "date": "2026-11-28",
+ "meal": "dinner",
+ "source_captured_at": null,
+ "realtime_available": false,
+ "crowd_available": true,
+ "canteen_crowd": null,
+ "canteen_hours": null,
+ "source_status": "available",
+ "source_note": "",
+ "items": [
+  {
+   "recipe_key": "ebfP0dmW_ZZCVvL9pJTny",
+   "name": "百香果煎鸡排",
+   "canteen": "家园四层",
+   "canteen_key": "GY9kADPTyEldfrGQF6a9H",
+   "stall": "家园西餐",
+   "meal_types": [
+    "dinner"
+   ],
+   "attributes": {
+    "dish_type": [
+     "副食"
+    ],
+    "recipe_grade": [
+     "高档"
+    ],
+    "meat_veg": [
+     "半荤"
+    ],
+    "cuisine": [
+     "其他"
+    ],
+    "special": [
+     "风味"
+    ],
+    "canteen_exclusive": [
+     "是"
+    ],
+    "meal_type": [
+     "午餐",
+     "晚餐"
+    ],
+    "taste": [
+     "咸",
+     "鲜",
+     "甜",
+     "酸"
+    ],
+    "ingredient_type": [
+     "禽肉类",
+     "蔬菜类",
+     "奶制品类"
+    ],
+    "spiciness": [
+     "不辣"
+    ],
+    "season": [
+     "春季",
+     "夏季",
+     "秋季",
+     "冬季"
+    ],
+    "portion_size": [
+     "大份"
+    ]
+   },
+   "honors": [],
+   "nutrition": null,
+   "source_revision": "2026-10-28T04:19:06.229000",
+   "source_captured_at": null,
+   "data_state": "fresh",
+   "realtime": {
+    "distance_m": null
+   },
+   "interaction": {
+    "favorited": false,
+    "my_rating": null
+   },
+   "community": {
+    "rating_count": 1,
+    "average_rating": null,
+    "distribution": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0
+    },
+    "favorite_count": 0,
+    "display_allowed": false
+   }
+  },
+  {
+   "recipe_key": "zaLCueBGMnBAqLyuX5dHm",
+   "name": "红焖羊排",
+   "canteen": "中关园食堂",
+   "canteen_key": "VqnAGV6a9RDd05z9XROKD",
+   "stall": "副食窗口",
+   "meal_types": [
+    "dinner"
+   ],
+   "attributes": {
+    "cuisine": [
+     "家常菜"
+    ],
+    "spiciness": [
+     "微辣"
+    ],
+    "dish_type": [
+     "副食"
+    ],
+    "special": [
+     "风味"
+    ],
+    "meat_veg": [
+     "半荤"
+    ],
+    "recipe_grade": [
+     "高档"
+    ],
+    "portion_size": [
+     "小份"
+    ],
+    "canteen_exclusive": [
+     "否"
+    ],
+    "meal_type": [
+     "午餐",
+     "晚餐"
+    ],
+    "taste": [
+     "咸",
+     "鲜",
+     "辣"
+    ],
+    "season": [
+     "冬季",
+     "秋季"
+    ],
+    "ingredient_type": [
+     "禽肉类"
+    ]
+   },
+   "honors": [],
+   "nutrition": null,
+   "source_revision": "2026-11-21T10:05:57.029000",
+   "source_captured_at": null,
+   "data_state": "fresh",
+   "realtime": {
+    "distance_m": null
+   },
+   "interaction": {
+    "favorited": false,
+    "my_rating": null
+   },
+   "community": {
+    "rating_count": 2,
+    "average_rating": null,
+    "distribution": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0
+    },
+    "favorite_count": 1,
+    "display_allowed": false
+   }
+  }
+ ],
+ "total": 6,
+ "next_offset": null,
+ "pool_size": 2629
+}

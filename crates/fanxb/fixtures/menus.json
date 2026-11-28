@@ -1,0 +1,278 @@
+{
+ "date": "2026-11-28",
+ "meal": null,
+ "source_captured_at": null,
+ "realtime_available": false,
+ "crowd_available": true,
+ "canteen_crowd": null,
+ "canteen_hours": null,
+ "source_status": "available",
+ "source_note": "",
+ "items": [
+  {
+   "recipe_key": "B_iFifPnfPKSVYghTUc6q",
+   "name": "鸡汤馄饨面",
+   "canteen": "农园一层",
+   "canteen_key": "Qt9aknvG1g7FV1WSRb6ZU",
+   "stall": "面条水饺",
+   "meal_types": [],
+   "attributes": {
+    "meal_type": [
+     "午餐",
+     "晚餐"
+    ],
+    "season": [
+     "春季",
+     "夏季",
+     "秋季",
+     "冬季"
+    ],
+    "special": [
+     "风味"
+    ],
+    "meat_veg": [
+     "荤"
+    ],
+    "ingredient_type": [
+     "禽肉类",
+     "蔬菜类",
+     "面食类"
+    ],
+    "dish_type": [
+     "主食"
+    ],
+    "recipe_grade": [
+     "高档"
+    ],
+    "portion_size": [
+     "大份"
+    ],
+    "nutrition": [
+     "少油",
+     "少盐",
+     "轻烹饪",
+     "优质蛋白",
+     "高纤维"
+    ],
+    "cuisine": [
+     "粤菜"
+    ],
+    "canteen_exclusive": [
+     "是"
+    ],
+    "spiciness": [
+     "不辣"
+    ]
+   },
+   "honors": [
+    {
+     "title": "十佳菜肴",
+     "years": [
+      2023
+     ]
+    }
+   ],
+   "nutrition": null,
+   "source_revision": "2026-11-25T01:13:52.077000",
+   "source_captured_at": null,
+   "data_state": "fresh",
+   "realtime": {
+    "distance_m": null
+   },
+   "interaction": {
+    "favorited": false,
+    "my_rating": null
+   },
+   "community": {
+    "rating_count": 16,
+    "average_rating": 4.8,
+    "distribution": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 3,
+     "5": 13
+    },
+    "favorite_count": 9,
+    "display_allowed": true
+   }
+  },
+  {
+   "recipe_key": "jsrKS4wuyS3j8Pv36K9jq",
+   "name": "肉蛋堡",
+   "canteen": "家园一层",
+   "canteen_key": "B5gGdr4n0rvpiCqE5Wp6g",
+   "stall": "北区主食",
+   "meal_types": [],
+   "attributes": {
+    "meal_type": [
+     "早餐"
+    ],
+    "season": [
+     "春季",
+     "夏季",
+     "秋季",
+     "冬季"
+    ],
+    "special": [
+     "基本伙"
+    ],
+    "meat_veg": [
+     "半荤"
+    ],
+    "ingredient_type": [
+     "畜肉类",
+     "面食类",
+     "蛋类"
+    ],
+    "dish_type": [
+     "主食"
+    ],
+    "recipe_grade": [
+     "中档"
+    ],
+    "portion_size": [
+     "其他"
+    ],
+    "nutrition": [
+     "少盐",
+     "低脂",
+     "优质蛋白"
+    ],
+    "cuisine": [
+     "其他"
+    ],
+    "canteen_exclusive": [
+     "是"
+    ],
+    "spiciness": [
+     "不辣"
+    ]
+   },
+   "honors": [
+    {
+     "title": "十佳菜肴",
+     "years": [
+      2025
+     ]
+    }
+   ],
+   "nutrition": null,
+   "source_revision": "2026-11-09T01:59:41.472000",
+   "source_captured_at": null,
+   "data_state": "fresh",
+   "realtime": {
+    "distance_m": null
+   },
+   "interaction": {
+    "favorited": false,
+    "my_rating": null
+   },
+   "community": {
+    "rating_count": 18,
+    "average_rating": 4.7,
+    "distribution": {
+     "1": 0,
+     "2": 0,
+     "3": 1,
+     "4": 4,
+     "5": 13
+    },
+    "favorite_count": 5,
+    "display_allowed": true
+   }
+  },
+  {
+   "recipe_key": "wqSoDkcyCTSYhzRWxEMm_",
+   "name": "宜宾燃面（荤）",
+   "canteen": "农园一层",
+   "canteen_key": "Qt9aknvG1g7FV1WSRb6ZU",
+   "stall": "燃面小面",
+   "meal_types": [],
+   "attributes": {
+    "meal_type": [
+     "午餐",
+     "晚餐"
+    ],
+    "season": [
+     "春季",
+     "夏季",
+     "秋季",
+     "冬季"
+    ],
+    "special": [
+     "基本伙"
+    ],
+    "meat_veg": [
+     "半荤"
+    ],
+    "ingredient_type": [
+     "面食类",
+     "畜肉类"
+    ],
+    "dish_type": [
+     "主食"
+    ],
+    "recipe_grade": [
+     "中档"
+    ],
+    "portion_size": [
+     "大份"
+    ],
+    "nutrition": [
+     "优质蛋白",
+     "高纤维"
+    ],
+    "cuisine": [
+     "川菜"
+    ],
+    "canteen_exclusive": [
+     "是"
+    ],
+    "spiciness": [
+     "中辣"
+    ],
+    "tag": [
+     "油炸",
+     "酱色"
+    ]
+   },
+   "honors": [
+    {
+     "title": "十佳菜肴",
+     "years": [
+      2025,
+      2024,
+      2023
+     ]
+    }
+   ],
+   "nutrition": null,
+   "source_revision": "2026-11-25T01:13:52.077000",
+   "source_captured_at": null,
+   "data_state": "fresh",
+   "realtime": {
+    "distance_m": null
+   },
+   "interaction": {
+    "favorited": true,
+    "my_rating": 4
+   },
+   "community": {
+    "rating_count": 14,
+    "average_rating": 3.7,
+    "distribution": {
+     "1": 1,
+     "2": 0,
+     "3": 4,
+     "4": 6,
+     "5": 3
+    },
+    "favorite_count": 4,
+    "display_allowed": true
+   }
+  }
+ ],
+ "total": 3093,
+ "next_offset": 60
+}

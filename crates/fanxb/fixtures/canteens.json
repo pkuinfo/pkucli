@@ -1,0 +1,189 @@
+{
+ "items": [
+  {
+   "canteenKey": "VqnAGV6a9RDd05z9XROKD",
+   "name": "中关园食堂",
+   "status": "active",
+   "crowd": {
+    "level": "low",
+    "occupied": 18,
+    "total": 214,
+    "captured_at": "2026-11-28T19:22:00+08:00"
+   },
+   "hours": {
+    "canteen": "中关园食堂",
+    "areas": [
+     {
+      "label": "",
+      "windows": [
+       {
+        "meal": "breakfast",
+        "meal_label": "早餐",
+        "text": "7:00-8:30",
+        "start": "07:00",
+        "end": "08:30"
+       },
+       {
+        "meal": "lunch",
+        "meal_label": "午餐",
+        "text": "10:50-13:30",
+        "start": "10:50",
+        "end": "13:30"
+       },
+       {
+        "meal": "dinner",
+        "meal_label": "晚餐",
+        "text": "16:50-19:00",
+        "start": "16:50",
+        "end": "19:00"
+       }
+      ]
+     }
+    ],
+    "notes": [],
+    "source": "北京大学餐饮中心《食堂开闭餐时间》",
+    "source_url": "https://cyzx.pku.edu.cn/fwzn/74317312d14a4988bc38eff6f5c8b851.htm",
+    "published": "2022-09-09",
+    "opening": {
+     "state": "closed",
+     "current": null,
+     "next": null
+    }
+   },
+   "menuStatus": "available",
+   "hasMenuToday": true
+  },
+  {
+   "canteenKey": "m6G0VqbuIPzJ3u8OdzjMX",
+   "name": "佟园食堂",
+   "status": "active",
+   "crowd": {
+    "level": "low",
+    "occupied": 20,
+    "total": 96,
+    "captured_at": "2026-11-28T19:22:00+08:00"
+   },
+   "hours": {
+    "canteen": "佟园食堂",
+    "areas": [
+     {
+      "label": "",
+      "windows": [
+       {
+        "meal": "breakfast",
+        "meal_label": "早餐",
+        "text": "7:00-9:00",
+        "start": "07:00",
+        "end": "09:00"
+       },
+       {
+        "meal": "lunch",
+        "meal_label": "午餐",
+        "text": "11:00-13:00",
+        "start": "11:00",
+        "end": "13:00"
+       },
+       {
+        "meal": "dinner",
+        "meal_label": "晚餐",
+        "text": "17:00-22:00",
+        "start": "17:00",
+        "end": "22:00"
+       }
+      ]
+     }
+    ],
+    "notes": [
+     "假期期间，晚餐时段为17:00-20:00"
+    ],
+    "source": "北京大学餐饮中心《食堂开闭餐时间》",
+    "source_url": "https://cyzx.pku.edu.cn/fwzn/74317312d14a4988bc38eff6f5c8b851.htm",
+    "published": "2022-09-09",
+    "opening": {
+     "state": "open",
+     "current": {
+      "meal": "dinner",
+      "meal_label": "晚餐",
+      "text": "17:00-22:00",
+      "start": "17:00",
+      "end": "22:00",
+      "area": ""
+     },
+     "next": null
+    }
+   },
+   "menuStatus": "available",
+   "hasMenuToday": true
+  },
+  {
+   "canteenKey": "emxunQPTse4MZiajI0yCE",
+   "name": "松林食堂",
+   "status": "active",
+   "crowd": {
+    "level": "medium",
+    "occupied": 14,
+    "total": 45,
+    "captured_at": "2026-11-28T19:22:00+08:00"
+   },
+   "hours": {
+    "canteen": "松林食堂",
+    "areas": [
+     {
+      "label": "上午至午后",
+      "windows": [
+       {
+        "meal": "all_day",
+        "meal_label": "全天",
+        "text": "6:30-14:00",
+        "start": "06:30",
+        "end": "14:00"
+       }
+      ]
+     },
+     {
+      "label": "下午至晚间",
+      "windows": [
+       {
+        "meal": "all_day",
+        "meal_label": "全天",
+        "text": "16:00-21:30",
+        "start": "16:00",
+        "end": "21:30"
+       }
+      ]
+     }
+    ],
+    "notes": [],
+    "source": "北京大学餐饮中心《食堂开闭餐时间》",
+    "source_url": "https://cyzx.pku.edu.cn/fwzn/74317312d14a4988bc38eff6f5c8b851.htm",
+    "published": "2022-09-09",
+    "opening": {
+     "state": "open",
+     "current": {
+      "meal": "all_day",
+      "meal_label": "全天",
+      "text": "16:00-21:30",
+      "start": "16:00",
+      "end": "21:30",
+      "area": "下午至晚间"
+     },
+     "next": null
+    }
+   },
+   "menuStatus": "available",
+   "hasMenuToday": true
+  },
+  {
+   "canteenKey": "5zP2eHO1FbM2qeBjO09f8",
+   "name": "艺园一层",
+   "status": "active",
+   "crowd": null,
+   "hours": null,
+   "menuStatus": "available",
+   "hasMenuToday": true
+  }
+ ],
+ "sourceStatus": "available",
+ "crowdAvailable": true,
+ "crowdCapturedAt": "2026-11-28T19:22:00+08:00"
+}

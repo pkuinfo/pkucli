@@ -1,0 +1,31 @@
+[package]
+name = "pku-fanxb"
+description = "饭小北（rec.pku.edu.cn，北大食堂菜单 / 推荐 / 评分）CLI 客户端"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["pku", "canteen", "menu", "cli"]
+categories = ["command-line-utilities"]
+
+[[bin]]
+name = "fanxb"
+path = "src/main.rs"
+
+[lib]
+name = "pku_fanxb"
+path = "src/lib.rs"
+
+[dependencies]
+pkuinfo-common.workspace = true
+clap.workspace = true
+tokio.workspace = true
+reqwest.workspace = true
+reqwest_cookie_store.workspace = true
+cookie_store.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+colored.workspace = true
+chrono.workspace = true
