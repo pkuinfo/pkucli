@@ -19,13 +19,13 @@ the password on its own, so a client logs in here directly with the IAAA credent
 ### 1.1 Get an RSA key
 
 ```
-GET https://mailh.qiye.163.com/login/prelogin.jsp?uid=<id>@stu.pku.edu.cn[&callback=cb]
+GET https://mailh.qiye.163.com/login/prelogin.jsp?uid=<id>@stu.pku.edu.cn&code=&sdid=1&_deviceId=<32 hex>[&callback=cb]
 → {"code":200,"data":{"rand":"DeQfpLIx","pubid":"HpgI8","modulus":"00919b…","exponent":"010001"}}
 ```
 
 JSONP when `callback` is given, plain JSON otherwise. Also returns `data.locked: true` (account locked)
 or `data.verify_code: true` (an image captcha is required on the next step). `data.xc: true` switches
-the entry host to `https://mailxc.qiye.163.com`. Public, no cookies needed. The key is per request
+the entry host to `https://mailxc.qiye.163.com`. Public, no cookies needed. With `sdid=1&_deviceId=…` (as the web page sends) the server sets the `_deviceId` and `_sDeviceId` cookies and returns `data._sDeviceId`; `_sDeviceId` is the device-trust id (keep it). The key is per request
 (`rand` changes), 1024-bit.
 
 ### 1.2 Post the password
@@ -57,7 +57,11 @@ comes next:
 - `…/static/login/sms/index.html?…&uid=<uid>&account_name=<canon>&mobile=1xx****xxx&…` → SMS 2FA
   (section 1.3). Note `account_name` here is the canonical one; use it from now on.
 - `https://mailshz.qiye.163.com/static/sirius-web/jump/index.html?sid=<sid>…` → logged in (1.4).
-- Anything else (back to the login page with an error code) → wrong password / locked / captcha.
+- Anything else: back to the login page with `msg=<code>&msgHl=<the server's own text>`, e.g.
+  `https://mail.stu.pku.edu.cn/?hl=zh_CN&…&msg=ERR.LOGIN.PASSERR&msgHl=账号或密码错误，请重新输入&from=bj`
+  (checked 2026-12-02). Codes from the web page's login_util.js: `ERR.LOGIN.PASSERR` (wrong
+  password), `ERR.LOGIN.USERNOTEXIST`, `ERR.LOGIN.USERSTATUS` (disabled), `ERR.LOGIN.USEREXP`,
+  `ERR.LOGIN.IPDENY`, `ERR.LOGIN.SYSTEMBUSY`, `ERR.REQ.VERIFYCODE` (too many wrong passwords).
 
 ### 1.3 SMS second factor (when required)
 

@@ -1,9 +1,9 @@
 //! 学生邮箱登录（网易企业邮，不走 IAAA）
 //!
 //! 详见 `docs/stu-mail-api.md` 第 1 节：
-//! 1. `GET prelogin.jsp?uid=<学号>@stu.pku.edu.cn` → 一次性 RSA 公钥 + `rand`
+//! 1. `GET prelogin.jsp?uid=<学号>@stu.pku.edu.cn&sdid=1&_deviceId=…` → 一次性 RSA 公钥 + `rand`
 //! 2. `POST domainEntLogin`，密码 = RSA_PKCS1_v1_5(`密码#rand`) 的十六进制，`passtype=3`
-//! 3. 302 `Location`：短信页 → 第 4 步；带 `sid` → 登录成功；其他 → 失败
+//! 3. 302 `Location`：短信页 → 第 4 步；带 `sid` → 登录成功；`msg=ERR.LOGIN.…` → 失败
 //! 4. `send_code.jsp` 发短信，`POST mobileLogin?<短信页 query>`（`pass_2fa=1` 信任本设备）
 //!
 //! `_deviceId`（客户端生成，32 位十六进制）和服务器下发的 `_sDeviceId` cookie 长期保存，
@@ -182,6 +182,8 @@ struct PreLogin {
     verify_code: bool,
     #[serde(default)]
     xc: bool,
+    #[serde(default, rename = "_sDeviceId")]
+    s_device_id: Option<String>,
 }
 
 /// 去掉可能的 JSONP 包裹
@@ -193,10 +195,16 @@ fn strip_jsonp(body: &str) -> &str {
     }
 }
 
-async fn prelogin(client: &reqwest::Client, id: &str) -> Result<PreLogin> {
+/// 和网页端一样带 `sdid=1` + `_deviceId`：服务器据此下发 `_sDeviceId`（信任设备用）
+async fn prelogin(client: &reqwest::Client, id: &str, device_id: &str) -> Result<PreLogin> {
     let body = client
         .get(format!("{ENTRY}/login/prelogin.jsp"))
-        .query(&[("uid", full_address(id))])
+        .query(&[
+            ("uid", full_address(id).as_str()),
+            ("code", ""),
+            ("sdid", "1"),
+            ("_deviceId", device_id),
+        ])
         .send()
         .await
         .context("获取登录公钥失败")?
@@ -264,10 +272,12 @@ async fn password_step(
     let device = load_device(store)?;
     ensure_device_cookie(cookies, &device.device_id)?;
 
-    let pre = prelogin(client, id).await?;
+    let pre = prelogin(client, id, &device.device_id).await?;
     let entry = if pre.xc { ENTRY_XC } else { ENTRY };
     let encrypted = parse::encrypt_password(&pre.modulus, &pre.exponent, password, &pre.rand)?;
-    let s_device_id = cookie_value(cookies, "_sDeviceId")?.unwrap_or_default();
+    let s_device_id = cookie_value(cookies, "_sDeviceId")?
+        .or(pre.s_device_id.clone())
+        .unwrap_or_default();
 
     let form = [
         ("domain", DOMAIN),

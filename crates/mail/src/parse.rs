@@ -92,16 +92,29 @@ fn query_param(url: &url::Url, key: &str) -> Option<String> {
         .filter(|v| !v.is_empty())
 }
 
-/// 网易企业邮登录页常见错误码（`errorType`）。
-/// 网页端的错误码表没有抓到，这里只列确定会出现的几个，其余原样显示。
-fn describe_error(code: &str) -> String {
-    let hint = match code {
-        "460" | "412" => "用户名或密码错误",
-        "420" | "422" => "帐号被锁定或登录太频繁",
-        "500" | "503" => "服务器繁忙",
+/// 网易企业邮登录失败的错误码（`msg=ERR.LOGIN.…`），文字取自网页端 login_util.js；
+/// 服务器一般会在 `msgHl` 里带上自己的说明，优先用那个。
+fn describe_error(code: &str, server_text: Option<&str>) -> String {
+    let known = match code {
+        "ERR.LOGIN.PASSERR" => "用户名和密码不匹配",
+        "ERR.LOGIN.USERNOTEXIST" | "ERR.LOGIN.USERNOTEXIS" => "该账号不存在，请确认账号",
+        "ERR.LOGIN.USERSTATUS" => "该账号已被禁用或已删除，请联系管理员",
+        "ERR.LOGIN.USEREXP" | "ERR.LOGIN.USRSEXP" => "该账号已过期，请联系管理员",
+        "ERR.LOGIN.IPDENY" => "登录失败，IP 在黑名单中",
+        "ERR.LOGIN.SYSTEMBUSY" => "登录系统繁忙，请稍后再试",
+        "ERR.REQ.VERIFYCODE" | "ERR.REQ.VERI" => "错误密码输入次数过多，请稍后再试",
         _ => "登录失败",
     };
-    format!("{hint}（错误码 {code}）")
+    let text = server_text.unwrap_or(known);
+    let mut out = format!("{text}（{code}）");
+    if code == "ERR.LOGIN.PASSERR" {
+        out.push_str(
+            "。邮箱用学号和统一身份认证 (IAAA) 密码，不需要授权码。请到 mail.stu.pku.edu.cn \
+             网页用同样的学号和密码试一次：网页也登不上，说明邮箱密码和 IAAA 不一致，到 \
+             its.pku.edu.cn 重设密码；网页能登上，就运行 `info-auth store` 重新保存密码",
+        );
+    }
+    out
 }
 
 /// 解析登录 POST 之后的 302 `Location`
@@ -128,16 +141,11 @@ pub fn classify_location(base: &url::Url, location: &str) -> Result<LoginStep> {
             uid: query_param(&url, "uid"),
         });
     }
-    for key in [
-        "errorType",
-        "errortype",
-        "errorCode",
-        "error",
-        "err",
-        "code",
-    ] {
+    // 失败时跳回登录页：`?msg=ERR.LOGIN.PASSERR&msgHl=账号或密码错误…`（2026-12-02 实测）
+    for key in ["msg", "errorType", "errortype", "errorCode"] {
         if let Some(code) = query_param(&url, key) {
-            return Ok(LoginStep::Failed(describe_error(&code)));
+            let text = query_param(&url, "msgHl");
+            return Ok(LoginStep::Failed(describe_error(&code, text.as_deref())));
         }
     }
     if host.ends_with("qiye.163.com") {
@@ -549,9 +557,26 @@ mod tests {
 
     #[test]
     fn location_error_and_next() {
-        let loc = "https://mail.stu.pku.edu.cn/?errorType=460&uid=x";
+        let loc = "https://mail.stu.pku.edu.cn/?hl=zh_CN&webmailhost=mail.qiye.163.com&all_secure=1&ch=&msg=ERR.LOGIN.PASSERR&msgHl=%E8%B4%A6%E5%8F%B7%E6%88%96%E5%AF%86%E7%A0%81%E9%94%99%E8%AF%AF%EF%BC%8C%E8%AF%B7%E9%87%8D%E6%96%B0%E8%BE%93%E5%85%A5&from=bj";
         match classify_location(&base(), loc).unwrap() {
-            LoginStep::Failed(m) => assert!(m.contains("密码错误") && m.contains("460")),
+            LoginStep::Failed(m) => {
+                assert!(
+                    m.starts_with("账号或密码错误，请重新输入（ERR.LOGIN.PASSERR）"),
+                    "{m}"
+                );
+                assert!(m.contains("info-auth store"));
+            }
+            other => panic!("{other:?}"),
+        }
+        match classify_location(
+            &base(),
+            "https://mail.stu.pku.edu.cn/?msg=ERR.LOGIN.USERNOTEXIST",
+        )
+        .unwrap()
+        {
+            LoginStep::Failed(m) => {
+                assert_eq!(m, "该账号不存在，请确认账号（ERR.LOGIN.USERNOTEXIST）")
+            }
             other => panic!("{other:?}"),
         }
         assert!(matches!(
