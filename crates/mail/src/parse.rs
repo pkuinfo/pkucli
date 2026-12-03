@@ -186,6 +186,13 @@ fn is_session_code(code: &str) -> bool {
     c.contains("SESSION") || c == "FA_NO_LOGIN" || c == "FA_NOT_LOGIN" || c == "FA_SECURITY"
 }
 
+/// XML 回答里的 `<code>…</code>`。
+fn xml_code(body: &str) -> Option<String> {
+    let start = body.find("<code>")? + "<code>".len();
+    let end = body[start..].find("</code>")?;
+    Some(body[start..start + end].trim().to_string())
+}
+
 /// 解析 `/js6/s` 的响应。成功时返回整个 JSON（`var` 之外还有 `total` 等字段）。
 pub fn parse_js6(status: u16, body: &str) -> std::result::Result<Value, Js6Error> {
     if (300..400).contains(&status) {
@@ -195,6 +202,19 @@ pub fn parse_js6(status: u16, body: &str) -> std::result::Result<Value, Js6Error
         Ok(v) => v,
         Err(_) if status == 401 || status == 403 => {
             return Err(Js6Error::InvalidSession(format!("HTTP {status}")))
+        }
+        // 请求头的 Accept 不是正好 `application/json` 时，服务器用 XML 回答同样的结果
+        // （`<result><code>S_OK</code>…`，2026-12-03 在网页版会话上验证），这不是会话失效。
+        Err(_) if body.trim_start().starts_with("<?xml") => {
+            let code = xml_code(body).unwrap_or_default();
+            if is_session_code(&code) {
+                return Err(Js6Error::InvalidSession(code));
+            }
+            return Err(Js6Error::Failed {
+                code: if code.is_empty() { "XML".into() } else { code },
+                message: "服务器返回了 XML 而不是 JSON（请求头 Accept 必须是 application/json）"
+                    .into(),
+            });
         }
         Err(_) if body.trim_start().starts_with('<') => {
             return Err(Js6Error::InvalidSession("返回了网页而不是 JSON".into()))
@@ -604,6 +624,17 @@ mod tests {
         assert!(matches!(
             parse_js6(200, "<html>login</html>"),
             Err(Js6Error::InvalidSession(_))
+        ));
+        let xml = |code: &str| {
+            format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<result>\n<code>{code}</code>\n</result>")
+        };
+        assert_eq!(
+            parse_js6(200, &xml("FA_INVALID_SESSION")),
+            Err(Js6Error::InvalidSession("FA_INVALID_SESSION".into()))
+        );
+        assert!(matches!(
+            parse_js6(200, &xml("S_OK")),
+            Err(Js6Error::Failed { code, .. }) if code == "S_OK"
         ));
         let err = parse_js6(200, r#"{"code":"FA_INVALID_PARAMETER","summary":"bad"}"#).unwrap_err();
         assert_eq!(

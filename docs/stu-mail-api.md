@@ -112,6 +112,14 @@ Cookie: <session cookies>
 The web client also appends `_host`, `p=web`, `_deviceId`, `_appName=sirius-web`, `_version`;
 they are telemetry: every call below was verified with only `func` and `sid` in the query.
 
+**Send `Accept: application/json` exactly** (the web client does, with `Content-Type:
+application/json;charset=UTF-8`). With any other Accept, even `application/json, text/plain, */*`
+or none, the server returns the same result as XML (`application/xml`,
+`<result><code>S_OK</code>…</result>`); with a `text/plain` body it answers
+`<code>FA_INVALID_PARAMETER</code>`. Checked on a signed-in web session 2026-12-03
+(sirius-web 1.67.0): getAllFolders, listMessages, readMessage (`markRead:false`), searchMessages and
+the contacts REST call all answer JSON with these two headers.
+
 ### 2.1 Calls verified on a real mailbox
 
 | func | body | returns |
