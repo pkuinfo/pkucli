@@ -35,6 +35,9 @@ pub struct IaaaConfig {
 struct PublicKeyResp {
     success: bool,
     key: Option<String>,
+    /// 公钥版本（如 "202612"），登录时须以 `keyVersion` 回传，
+    /// 否则服务端用旧私钥解密，返回 E01（用户名或密码错误）
+    version: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -78,6 +81,7 @@ pub async fn login_password(
         return Err(anyhow!("获取公钥失败"));
     }
     let pem = pk_resp.key.ok_or_else(|| anyhow!("公钥为空"))?;
+    let key_version = pk_resp.version.unwrap_or_default();
 
     // Step 2: RSA 加密密码
     println!("{} 加密密码...", "[2/3]".green());
@@ -90,6 +94,7 @@ pub async fn login_password(
         ("appid", config.app_id.as_str()),
         ("userName", username),
         ("password", encrypted.as_str()),
+        ("keyVersion", key_version.as_str()),
         ("randCode", ""),
         ("smsCode", ""),
         ("otpCode", otp_code.unwrap_or("")),
